@@ -4,6 +4,26 @@ Cambios del proyecto, del más reciente al más antiguo. Las normas para mantene
 
 ---
 
+## 2026-11-19 · Producto verificado en Riot y mensaje complementario
+
+**Commit:** este commit
+
+**Qué y por qué:** Riot aceptó la verificación con `riot.txt` y la solicitud está pendiente de revisión. En la ficha del producto solo aparece la descripción detallada, así que se prepara un mensaje con lo demás. Así la clave de desarrollo en un producto público, HenrikDev, el plan de RSO, la seguridad y los datos no quedan sin decir.
+
+**Cambios:**
+- `RIOT-REGISTRO.md`:
+  - estado de la solicitud: App ID 910019, Pending Review, verificación aceptada y propietario en el portal Matt1AR#004;
+  - sección nueva "Mensaje complementario": unos 3.500 caracteres en inglés y texto plano, para pegarlo en la pestaña MESSAGES. Resume las secciones ya revisadas e incluye las preguntas sobre HenrikDev y el identificador de borrado.
+
+**Verificación:**
+- Captura del portal enviada por la titular: "Verification code found and validated!" y estado Pending Review.
+- `riot.txt` en producción: 200, `text/plain` y solo el código. También con la doble barra que muestra el portal (308 hacia `/riot.txt`).
+- La obligación de escribir un motivo de moderación está en `20261107000002`: al menos 10 caracteres.
+
+**Pendiente:** que la titular mande el mensaje, si el formulario no tenía sitio para el resto, y esperar la respuesta de Riot.
+
+---
+
 ## 2026-11-19 · Solicitud enviada a Riot y verificación con riot.txt
 
 **Commit:** este commit

@@ -9,6 +9,8 @@ Vuelta al [[INDICE]]. Contexto en [[BACKLOG]] y [[AUDITORIA-2026-11-05]].
 
 ## Notas internas (español, no pegar en el formulario)
 
+**Estado de la solicitud:** enviada el 2026-11-19. App ID 910019, Product Group "Default Group", Product URL https://premade-gg.vercel.app/, foco VALORANT, propietario en el portal: la cuenta de Riot Matt1AR#004. Verificación con `riot.txt` aceptada ("Verification code found and validated!"). Estado: **Pending Review**. En la ficha solo se ve la descripción detallada: el resto se manda como mensaje (sección "Mensaje complementario", al final).
+
 **Qué falta antes de enviar** (repasado el 2026-11-19)
 
 - Hecho: 10 capturas; buzón de contacto comprobado; email de confirmación de cuentas nuevas comprobado (SMTP de Gmail); moderadora en producción (MattZ#Hana); clave de desarrollo renovada y probada; 3 cuentas vinculadas y URLs legales con 200, comprobadas hoy.
@@ -200,6 +202,44 @@ Screenshots 1 to 4 and 10 were taken in production. Screenshots 5 to 9 were take
 8. Onboarding with the public-data warning. (`2026-11-onboarding.png`)
 9. Account Settings with "Unlink Riot ID" and "Delete account". (`2026-11-ajustes-cuenta.png`)
 10. Privacy policy. (`2026-11-privacidad.png`)
+
+## Mensaje complementario (pestaña MESSAGES del producto)
+
+[Nota interna: resumen en inglés del resto del texto, para mandarlo como "product message" porque la ficha solo muestra la descripción. Cada afirmación sale de las secciones de arriba, ya revisadas.]
+
+```text
+Hello Developer Relations team,
+
+Thank you for reviewing PremadeGG (App ID 910019). The form only had room for the description, so here is the rest of the information you may need.
+
+Current status
+- Online at https://premade-gg.vercel.app. Sign-up is open to anyone, on a development API key that I renew by hand. I know the Developer Portal does not allow a public product on a development key. It is a prototype in a test phase with 3 linked accounts (me and two friends), and it has not been promoted. If you ask, I will close sign-ups until the product is approved.
+- Monetization: none (no ads, no analytics, no payments).
+
+Riot APIs used
+- Account-v1 (europe), GET /riot/account/v1/accounts/by-riot-id/{gameName}/{tagLine}: once when a user links a Riot ID, once when they start an ownership check, and from a public sign-up check limited to 30 requests per hour per IP. Per-user and per-IP limits are enforced on the server. The key is stored only as a server-side secret.
+- Rank, account level and player card come from HenrikDev (api.henrikdev.xyz), an unofficial API. Your general policy says products should use Riot's supported services for data ingestion; we use it only because RSO and official rank data need a production key. Is this acceptable in the meantime?
+
+RSO plan
+With a production key, RSO becomes the only way to link a Riot ID (/riot/account/v1/accounts/me). The temporary player-card ownership check and HenrikDev are removed, and the public-data warning stays before the RSO redirect. We would like your guidance on the right official source for the current competitive rank.
+
+Consent and data shown
+Players only appear after signing up, entering their Riot ID and accepting a warning that their Riot ID, rank, level, player card and karma become public. Today a user could type a Riot ID that is not theirs: the real owner can prove ownership with a player-card challenge and take it back, and impersonation can be reported. We show no hidden MMR or ELO, no data on opponents, no scouting data and no real-time match data. The player list is ordered by adjusted karma (a reputation score); rank is shown only as the official icon and is never combined with karma.
+
+Player safety
+Only players who were in the same group or team on the site for at least 15 minutes can rate each other (1 to 5 stars, within 30 days, at most 10 ratings per day). Reports on profiles, reviews, messages, teams and posts are reviewed by a human moderator, who must write a reason; the affected user can appeal once within 6 months. Users can block each other, and there are suspensions, a profanity filter and rate limits. Minimum age is 16.
+
+Data
+Players can unlink their Riot ID (their Riot data is deleted, the account stays) or delete their account from Account Settings. A keyed hash of the PUUID is kept for 90 days only to prevent karma evasion. We have a written procedure for deletion requests forwarded by Riot and handle them within one month. We store the PUUID, not the accountId: which identifier do you send for VALORANT deletion requests?
+
+Legal pages (Spanish): https://premade-gg.vercel.app/privacidad, https://premade-gg.vercel.app/terminos, https://premade-gg.vercel.app/aviso-legal and https://premade-gg.vercel.app/cookies. The footer shows the "isn't endorsed by Riot Games" notice and the "Legal Jibber Jabber" notice.
+
+I can send screenshots of every flow if useful.
+
+Thanks,
+Matti Johannes Ahola Rivas
+premagegg.app@gmail.com
+```
 
 ## Sin verificar
 
