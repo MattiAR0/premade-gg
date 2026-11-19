@@ -4,6 +4,27 @@ Cambios del proyecto, del más reciente al más antiguo. Las normas para mantene
 
 ---
 
+## 2026-11-19 · Skill security-audit de Cloudflare
+
+**Commit:** este commit
+
+**Qué y por qué:** la titular pidió instalar la skill de auditoría de seguridad de Cloudflare para buscar fallos en PremadeGG.
+
+**Cambios:**
+- `.claude/skills/security-audit/` (nueva): copia sin cambios de `skills/security-audit` de [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill), commit `c1c8a8c`, licencia MIT (`LICENSE.txt`). Son 20 archivos (unos 315 KB): guías en Markdown, `report-schema.json` y cuatro scripts de Node para validar hallazgos.
+- `.claude/skills/README.md`: sección 7 con el origen, la revisión y cómo actualizarla.
+
+**Verificación:**
+- Descargada con `git clone --depth 1` en una carpeta aparte, no con `npx skills add`.
+- `diff -rq` contra la descarga: idéntica, salvo el `LICENSE.txt` añadido.
+- Los validadores solo leen archivos; `child_process` solo está en los tests.
+- Sin secretos. Frontmatter con `name: security-audit`.
+- Claude Code la cargó en la misma sesión: aparece como skill disponible.
+
+**Pendiente:** pasarla sobre el proyecto.
+
+---
+
 ## 2026-11-19 · Producto verificado en Riot y mensaje complementario
 
 **Commit:** este commit

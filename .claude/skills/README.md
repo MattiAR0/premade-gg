@@ -73,3 +73,14 @@ Escritas para PremadeGG el 2026-11-03 (ver `CAMBIOS.md`):
 
 - `cumplimiento-legal`: checklist legal española y europea (RGPD, LOPDGDD, LSSI-CE, cookies, DSA, menores).
 - `politicas-riot`: políticas de Riot para productos de terceros y guion para el registro del producto.
+
+## 7. `security-audit` de Cloudflare (2026-11-19)
+
+| Skill | Origen | Licencia | Uso en PremadeGG |
+|---|---|---|---|
+| `security-audit` | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill), commit `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` (2026-09-14) | MIT (`LICENSE.txt`) | Auditoría de seguridad en seis fases (reconocimiento, búsqueda, validación, salida estructurada, verificación independiente e informe) con hallazgos confirmados, por validar o descartados |
+
+- Descargada con `git clone --depth 1` en una carpeta aparte y copiada sin cambios: la carpeta `skills/security-audit` del repositorio más su `LICENSE`. No se usó `npx skills add`, que ejecuta un instalador de terceros.
+- Revisión antes de usarla: los validadores `validate-findings.cjs` y `validate-coverage-ledger.cjs` solo leen archivos (`fs`, `path`, `util`), sin red ni procesos. `node:child_process` solo aparece en los dos `*.test.cjs`, que ejecutan los validadores. Sin claves ni secretos.
+- Reglas de la propia skill: la lectura del código es de solo lectura; solo ejecuta código del proyecto en un sandbox sin red y, si no lo hay, no lo ejecuta y lo marca como pendiente de validar; no prueba webs desplegadas, servicios reales ni datos de otros usuarios, y no instala dependencias. Necesita Node.js para los validadores.
+- Para actualizarla: repetir la descarga, comparar con `diff` y cambiar aquí el commit.
