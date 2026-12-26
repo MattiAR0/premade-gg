@@ -27,7 +27,7 @@ Lista de mejoras acordada con la usuaria el 2026-10-25. El orden de los pendient
 
 ## Pendientes (en orden)
 
-- [ ] Avisar a Riot en el portal de que PremadeGG ya no usa HenrikDev ni la clave de desarrollo: la solicitud enviada el 2026-11-19 describe lo contrario ([[RIOT-REGISTRO]]).
+- [ ] Avisar a Riot en el portal de que PremadeGG ya no usa HenrikDev ni la clave de desarrollo: la solicitud enviada el 2026-11-19 describe lo contrario. El mensaje está escrito en [[RIOT-REGISTRO]] ("Mensaje de actualización"); falta que la persona titular lo envíe.
 - [ ] Probar en producción un registro real de principio a fin, con el email de confirmación incluido.
 - [ ] Quitar de Supabase cloud los secretos `RIOT_API_KEY` y `HENRIK_API_KEY`: ya no los usa ninguna función.
 - [ ] Demo en inglés (`/demo`) para la revisión de Riot.

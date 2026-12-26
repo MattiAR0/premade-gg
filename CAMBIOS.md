@@ -4,6 +4,22 @@ Cambios del proyecto, del más reciente al más antiguo. Las normas para mantene
 
 ---
 
+## 2026-12-26 · Mensaje para Riot con el cambio del registro
+
+**Commit:** este commit
+
+**Qué y por qué:** la solicitud enviada a Riot el 2026-11-19 describe HenrikDev, la clave de desarrollo y la verificación con la tarjeta, que ya no existen. Riot pide que los cambios del producto se revisen a través de su ficha en el portal.
+
+**Cambios:**
+- `RIOT-REGISTRO.md`: sección nueva "Mensaje de actualización", en inglés, para la pestaña MESSAGES. Dice qué cambió, los límites conocidos y tres preguntas. El "Mensaje complementario" queda marcado como sustituido.
+- `BACKLOG.md`: el aviso a Riot, escrito y pendiente de enviar.
+
+**Verificación:** `redactor-riot` contrastó el texto con el código y con las políticas general y de VALORANT vigentes. Se corrigieron la retirada de nombres suplantados, la huella de 90 días, el rango de las 3 cuentas anteriores y la petición de revisar el cambio.
+
+**Pendiente:** que la persona titular lo envíe y anote la fecha. El mensaje ofrece cerrar el registro si Riot no acepta los datos declarados.
+
+---
+
 ## 2026-12-26 · Publicado el registro sin Riot ni HenrikDev
 
 **Commit:** `7f59242` (el cambio, descrito en la entrada siguiente); esta entrada va en un commit de documentación aparte

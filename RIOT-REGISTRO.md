@@ -205,7 +205,49 @@ Screenshots 1 to 4 and 10 were taken in production. Screenshots 5 to 9 were take
 9. Account Settings with "Unlink Riot ID" and "Delete account". (`2026-11-ajustes-cuenta.png`)
 10. Privacy policy. (`2026-11-privacidad.png`)
 
+## Mensaje de actualización (2026-12-26, sin enviar)
+
+[Nota interna: para la pestaña MESSAGES del producto. Contrastado con el código y las políticas de Riot por `redactor-riot` el 2026-12-26. Si el portal deja editar la descripción, cambiar "A player creates an account and links their Riot ID." por "A player creates an account and enters their Riot ID, region and current rank (self-declared, not verified)." Se entiende solo, se mandara o no el "Mensaje complementario" de más abajo, que queda sustituido por este. Cuando se envíe, anotar aquí la fecha.]
+
+```text
+Hello Developer Relations team,
+
+This is an update on PremadeGG (App ID 910019), submitted on November 19 and still pending review. The product changed on December 26. Please review this as a change to the product: the description I submitted is now out of date, and this message replaces what I told you before about the Riot API, HenrikDev and Riot ID ownership checks.
+
+What changed
+- PremadeGG no longer calls the Riot API or HenrikDev (api.henrikdev.xyz). The server functions that used them have been removed, so the public site no longer runs on a development API key.
+- Players now type their own Riot ID, region and current rank. Nothing is checked against Riot, and the profile page says the rank is entered by the player and not verified.
+- The game name, region and rank are public. The tagline is private: only accepted members of the same LFG group, or players on the same team, can see the full Riot ID.
+- PUUIDs, account levels, player cards and ownership check data have been deleted from the database. The 3 existing accounts (me and two friends) keep the rank obtained earlier through HenrikDev until they edit it, although their profiles also label it as entered by the player.
+- When a deleted account had ratings or a suspension, I used to keep a keyed hash of its PUUID for 90 days to prevent karma evasion. I now use a keyed hash of the account's email instead.
+
+Known limits
+- Self-declared data is not the RSO opt-in that VALORANT products need, and I am not presenting it as such. A player could type a Riot ID or a rank that is not theirs. Impersonation can be reported. My moderation tool cannot remove a name yet, so I would do that directly in the database.
+- Agent icons and rank emblems are still loaded from valorant-api.com, an unofficial service. It is used for images and the agent list, not for player data.
+
+What has not changed
+- PremadeGG is free, with no ads, analytics or payments. It shows no hidden MMR or ELO, no scouting data and no live match data.
+- Only players who shared a group or team on the site for at least 15 minutes can rate each other. A human moderator reviews reports, and the affected user can appeal. Users can block each other. The minimum age is 16.
+- Players can remove their Riot ID or delete their account from Account Settings.
+
+What I am asking for
+I am still applying for a production key so I can add RSO. With RSO, players would link their Riot ID by signing in with Riot, replacing the hand-typed ones.
+
+1. Is it acceptable to keep the site online with self-declared Riot IDs and ranks until RSO is available? If not, I will close sign-ups and follow your instructions about the existing profiles.
+2. Once RSO is available, which official source should I use for a player's current competitive rank?
+3. Is anything missing from my application?
+
+Website: https://premade-gg.vercel.app
+Privacy policy (Spanish): https://premade-gg.vercel.app/privacidad
+
+Thanks,
+Matti Johannes Ahola Rivas
+premagegg.app@gmail.com
+```
+
 ## Mensaje complementario (pestaña MESSAGES del producto)
+
+[Nota interna, 2026-12-26: ya no enviar. Describe la versión anterior; lo sustituye el "Mensaje de actualización" de arriba.]
 
 [Nota interna: resumen en inglés del resto del texto, para mandarlo como "product message" porque la ficha solo muestra la descripción. Cada afirmación sale de las secciones de arriba, ya revisadas.]
 
