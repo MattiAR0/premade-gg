@@ -1,6 +1,6 @@
 ---
 tags: [premadegg, backlog]
-actualizado: 2026-12-26
+actualizado: 2026-12-27
 ---
 
 # Backlog de PremadeGG
@@ -29,7 +29,6 @@ Lista de mejoras acordada con la usuaria el 2026-10-25. El orden de los pendient
 
 - [ ] Avisar a Riot en el portal de que PremadeGG ya no usa HenrikDev ni la clave de desarrollo: la solicitud enviada el 2026-11-19 describe lo contrario. El mensaje está escrito en [[RIOT-REGISTRO]] ("Mensaje de actualización"); falta que la persona titular lo envíe.
 - [ ] Probar en producción un registro real de principio a fin, con el email de confirmación incluido.
-- [ ] Quitar de Supabase cloud los secretos `RIOT_API_KEY` y `HENRIK_API_KEY`: ya no los usa ninguna función.
 - [ ] Demo en inglés (`/demo`) para la revisión de Riot.
 - [ ] Moderación: poder quitar un nombre de juego ofensivo o suplantado (hoy se retira la biografía y la foto, no el nombre).
 
@@ -60,7 +59,7 @@ Estos puntos salen de la entrada de [[CAMBIOS]] del 2026-11-09. Antes de publica
 - [ ] Contraste por debajo de 4,5:1 en el detalle de equipo: "Roles buscados" (4,19) y la etiqueta de rol (4,45). `team-detail.component.scss`.
 - [ ] Exigir el perfil completo para crear equipos, entrar en ellos y usar los chats (hoy solo se exige en la web, no en las RPC).
 - [ ] OAuth de Google y Discord en Supabase cloud. Mientras no esté, los botones están ocultos (`oauthEnabled: false` en `client/src/environments/`); al activarlo, poner `true` y actualizar antes la política de privacidad.
-- [ ] Anular `HENRIK_API_KEY` en HenrikDev: ya no se usa.
+- [ ] Anular `HENRIK_API_KEY` en HenrikDev y quitarla del `.env` local, igual que `RIOT_API_KEY`: ya no se usan (borradas de Supabase cloud el 2026-12-27).
 - [ ] ~~Pedir una Personal API key de Riot~~: ya no aplica. La página de VALORANT del Developer Portal dice que no admite solicitudes de clave personal; hay que pedir directamente la clave de producción registrando el producto (texto en [[RIOT-REGISTRO]]). Mientras tanto, la clave de desarrollo caduca cada 24 h.
 - [ ] Registrar el producto en el Riot Developer Portal y pedir la clave de producción con el texto de [[RIOT-REGISTRO]] (lo envía la titular).
 - [x] Traducir los errores de base de datos al editar el perfil (`client/src/app/services/db-errors.ts`). Publicado el 2026-11-05 con el punto 12.

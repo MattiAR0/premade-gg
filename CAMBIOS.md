@@ -4,6 +4,22 @@ Cambios del proyecto, del más reciente al más antiguo. Las normas para mantene
 
 ---
 
+## 2026-12-27 · Claves de Riot y HenrikDev fuera de Supabase
+
+**Commit:** este commit
+
+**Qué y por qué:** ninguna función usa ya esas claves desde que el registro no depende de Riot ni de HenrikDev. Guardarlas solo añadía riesgo.
+
+**Cambios:**
+- Supabase cloud: borrados los secretos `RIOT_API_KEY` y `HENRIK_API_KEY`.
+- `BACKLOG.md`: punto cerrado.
+
+**Verificación:** antes de borrarlas, ninguna función del repositorio las leía y en la nube solo quedaba `delete-account`. Después, la lista de secretos solo tiene los propios de Supabase y `delete-account` sigue respondiendo (401 sin sesión).
+
+**Pendiente:** anular la clave en HenrikDev y quitar las dos del `.env` local, que no está en git.
+
+---
+
 ## 2026-12-26 · Mensaje para Riot con el cambio del registro
 
 **Commit:** este commit
