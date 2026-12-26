@@ -4,6 +4,30 @@ Cambios del proyecto, del más reciente al más antiguo. Las normas para mantene
 
 ---
 
+## 2026-12-26 · Publicado el registro sin Riot ni HenrikDev
+
+**Commit:** `7f59242` (el cambio, descrito en la entrada siguiente); esta entrada va en un commit de documentación aparte
+
+**Qué y por qué:** publicar en producción el registro con Riot ID y rango declarados. La persona titular decidió no esperar los 15 días de aviso.
+
+**Cambios:**
+- Migración `20261226000001_riot_id_declarado.sql` aplicada en Supabase cloud. Se borraron los PUUID, las tarjetas y los niveles de las 3 cuentas.
+- Edge Function `delete-account` publicada de nuevo. Borradas `riot-link`, `riot-validate`, `riot-refresh` y `riot-verify`, después de comprobar que lo desplegado era igual a lo guardado en git (`4106868`).
+- Web publicada en Vercel desde `main`. En el mismo push subieron `edc69ac` y `3f9f3cd`, que estaban sin subir.
+- `BACKLOG.md`, `INDICE.md` y `RIOT-REGISTRO.md`: marcado como publicado.
+
+**Verificación:**
+- Base de datos de producción: 3 perfiles, ninguno con el tag en el nombre público, 3 tags guardados y 2 valoraciones intactas. Sin sesión no se puede llamar a `get_riot_ids`.
+- Las cuatro funciones de Riot responden 404. `delete-account` responde 401 sin sesión.
+- Navegador, en producción y sin sesión: el registro pide tag y rango; la lista de jugadores y un perfil no muestran ningún tag, el perfil dice "sin verificar", no hay llamadas a Riot y la consola está limpia. La política lleva la fecha del 26 de diciembre.
+
+**Pendiente:**
+- Hacer un registro real en producción, con el email de confirmación. No se creó ninguna cuenta de prueba allí.
+- Quitar de Supabase cloud los secretos `RIOT_API_KEY` y `HENRIK_API_KEY`. `RATE_LIMIT_SECRET` no estaba puesto.
+- Contar a Riot el cambio con un mensaje en el portal.
+
+---
+
 ## 2026-12-26 · Registro sin Riot ni HenrikDev: Riot ID y rango declarados
 
 **Commit:** sin commitear

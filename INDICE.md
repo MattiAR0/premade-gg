@@ -11,7 +11,7 @@ Proyecto personal (empezó como TFG): plataforma LFG de Valorant basada en reput
 
 ## Estado actual (2026-12-26)
 
-- Rama de trabajo `migrate-supabase`. Hecho en local, sin publicar: registro con Riot ID y rango declarados, sin llamar a Riot ni a HenrikDev (ver [[CAMBIOS]]). En producción el registro sigue roto (502 en `riot-validate`) hasta que se publique.
+- Rama de trabajo `migrate-supabase`. Publicado el 2026-12-26 (`7f59242`): registro con Riot ID y rango declarados, sin llamar a Riot ni a HenrikDev (ver [[CAMBIOS]]).
 - La solicitud a Riot sigue en Pending Review ([[RIOT-REGISTRO]]).
 - Siguiente trabajo: publicarlo y los pendientes de [[BACKLOG]].
 
