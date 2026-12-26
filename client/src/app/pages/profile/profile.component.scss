@@ -122,6 +122,7 @@
   &__standing {
     flex-shrink: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: v.$spacing-lg;
@@ -133,6 +134,17 @@
     @include m.respond-below(sm) {
       align-self: stretch;
     }
+  }
+
+  // Aclaración bajo rango y karma, a todo el ancho del bloque
+  &__declared {
+    // width 0 + min-width 100%: ocupa su propia línea sin ensanchar el bloque
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    color: v.$color-text-muted;
+    font-size: v.$font-size-xs;
+    text-align: center;
   }
 
   &__name {

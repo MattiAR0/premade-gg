@@ -43,14 +43,14 @@ select throws_ok(
   '42501', null, 'no se pueden insertar reviews sin pasar por la RPC'
 );
 
--- ── Perfil vía RPC: campos editables sí, rango no ────────────
+-- ── Perfil vía RPC: el rango lo declara el jugador, el karma no ──
 select is(
   (public.update_my_profile('{"bio": "hola", "rank": "Radiant", "karma": 5}') ->> 'bio'),
   'hola', 'update_my_profile cambia la bio'
 );
 select is(
-  (select rank::text from public.profiles where id = 'a0000000-0000-0000-0000-00000000000a'),
-  'Gold', 'update_my_profile ignora rank'
+  (select rank::text || ' ' || review_count from public.profiles where id = 'a0000000-0000-0000-0000-00000000000a'),
+  'Radiant 0', 'update_my_profile cambia el rango declarado, pero no el karma'
 );
 
 -- ── Varios roles: role = el primero de roles ─────────────────
@@ -172,17 +172,17 @@ select pg_temp.login('b0000000-0000-0000-0000-00000000000b');
 set local role authenticated;
 select is(public.get_unread_notification_count(), 0, 'B no ve las notificaciones de A');
 
--- ── El puuid no sale en las respuestas de las RPC ────────────
+-- ── El tag del Riot ID no sale en las respuestas de las RPC ────────────
 reset role;
-insert into public.riot_identities (user_id, puuid) values ('a0000000-0000-0000-0000-00000000000a', 'puuid-de-prueba-a')
-  on conflict (user_id) do update set puuid = excluded.puuid;
+insert into public.riot_identities (user_id, riot_tag) values ('a0000000-0000-0000-0000-00000000000a', 'TAGA')
+  on conflict (user_id) do update set riot_tag = excluded.riot_tag;
 select pg_temp.login('b0000000-0000-0000-0000-00000000000b');
 set local role authenticated;
 select ok(
-  not (public.user_json_by_id('a0000000-0000-0000-0000-00000000000a') ? 'puuid'),
-  'user_json no expone el puuid'
+  public.user_json_by_id('a0000000-0000-0000-0000-00000000000a')::text not like '%TAGA%',
+  'user_json no expone el tag del Riot ID'
 );
-select throws_ok($$ select count(*) from public.riot_identities $$, '42501', null, 'los PUUID no se leen desde la API');
+select throws_ok($$ select count(*) from public.riot_identities $$, '42501', null, 'los tags no se leen desde la API');
 select throws_ok($$ select puuid from public.profiles limit 1 $$, '42703', null, 'profiles ya no tiene la columna puuid');
 
 -- ── Invitaciones a grupos LFG ────────────────────────────────

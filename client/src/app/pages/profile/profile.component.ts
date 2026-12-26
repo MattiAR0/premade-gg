@@ -30,6 +30,8 @@ import { ReportButtonComponent } from '../../shared/report-button/report-button.
 })
 export class ProfileComponent implements OnInit {
   user: User | null = null;
+  /** "Nombre#TAG" si se puede ver: perfil propio o de un compañero de grupo o equipo */
+  fullRiotId = '';
   reviews: Reputation[] = [];
   lfgPosts: LfgPost[] = [];
   loading = true;
@@ -100,11 +102,7 @@ export class ProfileComponent implements OnInit {
 
   /** Obtiene la URL de la imagen de perfil */
   get profileImageUrl(): string | null {
-    if (!this.user) return null;
-    if (this.user.profileImageType === 'riot_card' && this.user.cardImage) {
-      return this.user.cardImage;
-    }
-    return this.user.profileImage;
+    return this.user?.profileImage ?? null;
   }
 
   /** Obtiene la letra inicial para el placeholder */
@@ -143,6 +141,7 @@ export class ProfileComponent implements OnInit {
   private loadProfile(id: string): void {
     this.loading = true;
     this.errorMessage = '';
+    this.fullRiotId = '';
     this.resetReviewForm();
     this.cdr.markForCheck();
 
@@ -167,6 +166,17 @@ export class ProfileComponent implements OnInit {
             this.cdr.markForCheck();
           },
         });
+
+        if (this.authService.isAuthenticated()) {
+          this.apiService.getRiotIds([id]).subscribe({
+            next: (ids) => {
+              this.fullRiotId = ids[id] ?? '';
+              this.cdr.markForCheck();
+            },
+            // Sin el tag, el perfil se ve igual: solo falta el botón de copiar
+            error: () => undefined,
+          });
+        }
 
         // Comprobar elegibilidad de review (solo si está logueado y no es su propio perfil)
         if (this.authService.isAuthenticated() && !this.isOwnProfile) {

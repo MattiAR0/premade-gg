@@ -1,6 +1,6 @@
 ---
 tags: [premadegg, backlog]
-actualizado: 2026-11-13
+actualizado: 2026-12-26
 ---
 
 # Backlog de PremadeGG
@@ -23,31 +23,44 @@ Lista de mejoras acordada con la usuaria el 2026-10-25. El orden de los pendient
 - [x] Borrado de cuenta como vía de evasión del karma (P0 punto 4 de [[AUDITORIA-2026-11-05]]): al borrar una cuenta con valoraciones o suspensión se guardan 90 días un hash del PUUID con el karma y la suspensión, y se heredan al volver a vincular el mismo Riot ID. Publicado el 2026-11-09. Migración `20261109000002_verificacion_riot_id.sql`.
 - [x] PUUID privado (tabla `riot_identities`) y desvincular el Riot ID sin borrar la cuenta (P1 16 y P0 3c de [[AUDITORIA-2026-11-05]]). Migración `20261109000004_riot_identities.sql`. Publicado el 2026-11-09.
 
+## Hechas en local, sin publicar
+
+- [ ] Registro sin Riot ni HenrikDev (2026-12-26): Riot ID y rango declarados, tag visible solo para compañeros. Migración `20261226000001_riot_id_declarado.sql`. **Al publicar se borran en producción** 3 PUUID, 2 tarjetas y 2 niveles, y hay que quitar las Edge Functions `riot-link`, `riot-validate`, `riot-refresh` y `riot-verify`, y los secretos `RIOT_API_KEY`, `HENRIK_API_KEY` y `RATE_LIMIT_SECRET`. Detalle en [[CAMBIOS]].
+
 ## Pendientes (en orden)
+
+- [ ] Avisar a Riot en el portal de que PremadeGG ya no usa HenrikDev ni la clave de desarrollo: la solicitud enviada el 2026-11-19 describe lo contrario ([[RIOT-REGISTRO]]).
+- [ ] Demo en inglés (`/demo`) para la revisión de Riot.
+- [ ] Moderación: poder quitar un nombre de juego ofensivo o suplantado (hoy se retira la biografía y la foto, no el nombre).
 
 - [ ] 13 · Moderación de imágenes con un servicio externo (Sightengine o Google Vision). Necesita una cuenta de la usuaria.
 - [ ] 7 · Búsqueda de equipo más automática. Falta definir qué es "automático".
 - [ ] 8 · Modo claro / oscuro.
 - [ ] 9 · Idiomas inglés / español.
-- [ ] RSO (login con Riot): necesita clave de producción aprobada por Riot (semanas).
+- [ ] RSO (login con Riot): necesita clave de producción aprobada por Riot (en diciembre de 2026 Riot habla de esperas de más de 12 meses). Hasta entonces el Riot ID y el rango son declarados.
 
-## Pendientes antes de publicar la verificación del Riot ID
+## Pendientes de la verificación del Riot ID (retirada el 2026-12-26)
+
+Los puntos tachados ya no aplican: la verificación con la tarjeta se quitó junto con HenrikDev.
 
 Estos puntos salen de la entrada de [[CAMBIOS]] del 2026-11-09. Antes de publicar hay que confirmarlo con la usuaria.
 
 - [x] Versión nueva de los términos `2026-11-09` sin los 15 días de aviso (decisión del titular: los usuarios son amigos). Todas las cuentas vuelven a aceptar.
-- [ ] Probar con una cuenta real de Valorant cuánto tarda HenrikDev en mostrar una partida, si `started_at` es el inicio real y si incluye todos los modos (combate a muerte).
+- [ ] ~~Probar con una cuenta real de Valorant cuánto tarda HenrikDev en mostrar una partida, si `started_at` es el inicio real y si incluye todos los modos (combate a muerte).~~
 - [ ] Ponderación del interés legítimo por escrito (documento interno; borrador en el informe de `auditor-legal`).
-- [ ] Revisar si la respuesta de `start` debe decir si el jugador lleva la tarjeta por defecto. Es un dato menor sobre terceros, necesario para dar las instrucciones.
-- [ ] Riot ID verificado con un nombre antiguo: hoy hay que resolverlo a mano (`riot_id_stale`).
+- [ ] ~~Revisar si la respuesta de `start` debe decir si el jugador lleva la tarjeta por defecto. Es un dato menor sobre terceros, necesario para dar las instrucciones.~~
+- [ ] ~~Riot ID verificado con un nombre antiguo: hoy hay que resolverlo a mano (`riot_id_stale`).~~
 - [x] `riot-link` no era una sola transacción. Resuelto con la RPC `link_riot_account` (migración `20261109000004_riot_identities.sql`, publicada el 2026-11-09).
-- [ ] Preguntar a Riot por HenrikDev como datos de la verificación (paso 5 del orden de [[AUDITORIA-2026-11-05]], todavía sin hacer).
+- [ ] ~~Preguntar a Riot por HenrikDev como datos de la verificación (paso 5 del orden de [[AUDITORIA-2026-11-05]], todavía sin hacer).~~
 - [x] Publicar (2026-11-09): migraciones, `riot-verify` y las funciones que usan `_shared`, y push.
 
 ## Otros pendientes técnicos
 
+- [ ] "Subir imagen" en editar perfil no se puede usar con el teclado (`profile-edit.component.html`, el `input` está con `hidden`). Previo al 2026-12-26.
+- [ ] Contraste por debajo de 4,5:1 en el detalle de equipo: "Roles buscados" (4,19) y la etiqueta de rol (4,45). `team-detail.component.scss`.
+- [ ] Exigir el perfil completo para crear equipos, entrar en ellos y usar los chats (hoy solo se exige en la web, no en las RPC).
 - [ ] OAuth de Google y Discord en Supabase cloud. Mientras no esté, los botones están ocultos (`oauthEnabled: false` en `client/src/environments/`); al activarlo, poner `true` y actualizar antes la política de privacidad.
-- [ ] Regenerar `HENRIK_API_KEY`.
+- [ ] Anular `HENRIK_API_KEY` en HenrikDev: ya no se usa.
 - [ ] ~~Pedir una Personal API key de Riot~~: ya no aplica. La página de VALORANT del Developer Portal dice que no admite solicitudes de clave personal; hay que pedir directamente la clave de producción registrando el producto (texto en [[RIOT-REGISTRO]]). Mientras tanto, la clave de desarrollo caduca cada 24 h.
 - [ ] Registrar el producto en el Riot Developer Portal y pedir la clave de producción con el texto de [[RIOT-REGISTRO]] (lo envía la titular).
 - [x] Traducir los errores de base de datos al editar el perfil (`client/src/app/services/db-errors.ts`). Publicado el 2026-11-05 con el punto 12.

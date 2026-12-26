@@ -11,10 +11,10 @@ export const LEGAL = {
   siteUrl: 'https://premade-gg.vercel.app',
   /** Edad mínima para usar el servicio */
   minAge: 16,
-  /** Versión vigente de términos y privacidad. Debe coincidir con supabase/functions/_shared/legal.ts */
-  termsVersion: '2026-11-09',
+  /** Versión vigente de términos y privacidad. Debe coincidir con la RPC current_terms_version() */
+  termsVersion: '2026-12-26',
   /** Fecha de la última actualización, tal como se muestra en las páginas */
-  updatedAt: '9 de noviembre de 2026',
+  updatedAt: '26 de diciembre de 2026',
   /** Última actualización de la política de privacidad, si cambia sin cambiar los términos */
-  privacyUpdatedAt: '19 de noviembre de 2026',
+  privacyUpdatedAt: '26 de diciembre de 2026',
 } as const;

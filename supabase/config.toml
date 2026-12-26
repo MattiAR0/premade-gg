@@ -444,17 +444,5 @@ enabled = true
 
 # ── Edge Functions ────────────────────────────────────
 # verify_jwt = false: la auth se valida dentro de cada función (compatible con las nuevas API keys).
-[functions.riot-validate]
-verify_jwt = false
-
-[functions.riot-link]
-verify_jwt = false
-
-[functions.riot-refresh]
-verify_jwt = false
-
 [functions.delete-account]
-verify_jwt = false
-
-[functions.riot-verify]
 verify_jwt = false

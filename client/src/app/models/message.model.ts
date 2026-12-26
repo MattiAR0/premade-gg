@@ -6,7 +6,7 @@ export type ConversationType = 'direct' | 'group';
 /** Participante resumido */
 export type ConversationParticipant = Pick<
   User,
-  '_id' | 'riotId' | 'rank' | 'profileImage' | 'profileImageType' | 'cardImage'
+  '_id' | 'riotId' | 'rank' | 'profileImage' | 'profileImageType'
 >;
 
 /** Snapshot del último mensaje */

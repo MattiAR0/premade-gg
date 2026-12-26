@@ -50,7 +50,7 @@ Estas son de antes del rediseño y faltan por rehacer (necesitan sesión).
   - **Auth**: email/contraseña, Google y Discord.
   - **Storage**: avatares de usuario.
   - **Realtime**: chat, indicador de "escribiendo…" y notificaciones en vivo.
-  - **Edge Functions** (Deno): integración con Riot Games y HenrikDev sin exponer las API keys.
+  - **Edge Functions** (Deno): borrado de la cuenta con la clave de servicio.
 - **Vercel**: hosting del frontend.
 
 > Hasta la versión 1.0 el proyecto usaba MEAN (MongoDB + Express + Socket.IO en Render).
@@ -76,7 +76,7 @@ Estas son de antes del rediseño y faltan por rehacer (necesitan sesión).
 | `migrations/…_api_write.sql` | RPC de escritura con las reglas de negocio |
 | `migrations/…_triggers_cron.sql` | Perfil automático, recálculo de karma, notificaciones en tiempo real y limpieza programada |
 | `migrations/…_storage.sql` | Bucket `avatars` y sus políticas |
-| `functions/` | Edge Functions `riot-validate`, `riot-link`, `riot-refresh` |
+| `functions/` | Edge Function `delete-account` |
 | `seed.sql` | Datos de desarrollo |
 | `tests/` | Tests pgTAP de seguridad (RLS) |
 
@@ -89,8 +89,9 @@ Estas son de antes del rediseño y faltan por rehacer (necesitan sesión).
 - **Escritura**: el cliente **no** puede hacer `INSERT/UPDATE/DELETE` directos. Toda escritura
   pasa por funciones RPC (`security definer`) que validan `auth.uid()` y las reglas de negocio
   (karma mínimo, rango mínimo, dueño del equipo…).
-- **Datos de Riot** (`rank`, `puuid`, `riot_id`): solo los escriben las Edge Functions tras
-  verificarlos con la API de Riot, así nadie puede falsear su rango.
+- **Riot ID y rango**: los declara cada jugador y no se comprueban con Riot (hace falta su aprobación
+  y RSO). El nombre es público; el tag está en una tabla privada y solo lo reciben, con la RPC
+  `get_riot_ids`, los jugadores del mismo grupo o equipo.
 - **Realtime**: canales privados `user:<id>` y `typing:<conversación>` protegidos por RLS.
 
 ## Requisitos Previos
@@ -120,9 +121,9 @@ Aplica las migraciones, carga `supabase/seed.sql` y muestra las URLs y claves lo
 
 Copia la **Publishable key** que muestra el comando en `client/src/environments/environment.ts`.
 
-### 3. Edge Functions (Riot API)
+### 3. Edge Functions
+Solo hace falta para probar el borrado de cuenta:
 ```bash
-cp supabase/functions/.env.example supabase/functions/.env   # rellena RIOT_API_KEY y HENRIK_API_KEY
 npm run functions:serve
 ```
 
@@ -162,7 +163,7 @@ misma forma que la antigua API REST (`_id`, camelCase, objetos poblados).
 
 | Área | Lectura | Escritura (requiere sesión) |
 |------|---------|-----------------------------|
-| Perfil | `get_me`, `get_user`, `get_users`, `search_users` | `update_my_profile` |
+| Perfil | `get_me`, `get_user`, `get_users`, `search_users`, `get_riot_ids` (con sesión) | `declare_riot_account`, `update_my_profile`, `unlink_my_riot_account` |
 | Reviews | `get_reviews`, `get_review_eligibility` | `create_review`, `delete_review` |
 | LFG | `get_lfg_posts`, `get_lfg_post` | `create_lfg_post`, `update_lfg_post`, `delete_lfg_post`, `join_lfg_post`, `handle_lfg_member`, `leave_lfg_post` |
 | Equipos | `get_teams`, `get_team` | `create_team`, `update_team`, `delete_team`, `set_team_coach`, `add_team_player`, `remove_team_player`, `add_team_staff`, `remove_team_staff`, `request_join_team`, `review_team_join_request` |
@@ -172,9 +173,7 @@ misma forma que la antigua API REST (`_id`, camelCase, objetos poblados).
 ### Edge Functions
 | Función | Auth | Descripción |
 |---------|:----:|-------------|
-| `riot-validate` | — | Valida un Riot ID (y opcionalmente su rango); indica si ya está registrado |
-| `riot-link` | 🔒 | Onboarding: verifica el Riot ID y guarda rango, card y nivel en el perfil |
-| `riot-refresh` | 🔒 | Actualiza rango/card del usuario (cooldown de 1 h) |
+| `delete-account` | 🔒 | Borra la cuenta del usuario que llama y sus archivos |
 
 ### Eventos Realtime (canal `user:<id>`)
 `message:new`, `message:read`, `conversation:new`, `conversation:updated`, `conversation:removed`,

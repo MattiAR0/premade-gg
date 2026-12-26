@@ -30,8 +30,8 @@
             <button type="button" class="c-messages__search-result-item" (click)="selectUserForGroup(user)"
               [attr.aria-label]="'Añadir a ' + user.riotId">
               <span class="c-messages__search-result-avatar">
-                @if (user.profileImage || user.cardImage) {
-                <img [src]="user.profileImage || user.cardImage" alt="">
+                @if (user.profileImage) {
+                <img [src]="user.profileImage" alt="">
                 } @else {
                 <span class="c-messages__avatar-placeholder c-messages__avatar-placeholder--xs" aria-hidden="true">
                   {{ user.riotId.charAt(0).toUpperCase() }}
@@ -223,8 +223,8 @@
 
         @if (!isOwnMessage(msg.sender._id) && messageService.activeConversation()!.type === 'group') {
         <div class="c-messages__bubble-avatar">
-          @if (msg.sender.cardImage || msg.sender.profileImage) {
-          <img class="c-messages__bubble-avatar-img" [src]="msg.sender.cardImage || msg.sender.profileImage"
+          @if (msg.sender.profileImage) {
+          <img class="c-messages__bubble-avatar-img" [src]="msg.sender.profileImage"
             [alt]="msg.sender.riotId" />
           } @else {
           <div class="c-messages__avatar-placeholder c-messages__avatar-placeholder--xs">

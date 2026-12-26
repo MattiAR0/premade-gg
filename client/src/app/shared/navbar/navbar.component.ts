@@ -63,16 +63,8 @@ export class NavbarComponent {
     return user.riotId?.charAt(0)?.toUpperCase() || user.email?.charAt(0)?.toUpperCase() || '?';
   }
 
-  /** Obtiene la URL de la imagen de perfil actual según el tipo elegido */
+  /** Imagen de perfil actual; null si no tiene */
   get avatarUrl(): string | null {
-    const user = this.authService.currentUser();
-    if (!user) return null;
-    if (user.profileImageType === 'riot_card' && user.cardImage) {
-      return user.cardImage;
-    }
-    if (user.profileImage) {
-      return user.profileImage;
-    }
-    return user.cardImage || null;
+    return this.authService.currentUser()?.profileImage ?? null;
   }
 }

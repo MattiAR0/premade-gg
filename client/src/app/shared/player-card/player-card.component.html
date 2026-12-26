@@ -16,9 +16,6 @@
     <div class="c-player-card__info">
       <h3 class="c-player-card__name">
         <a class="c-card__link" [routerLink]="['/profile', player._id]">{{ player.riotId }}</a>
-        @if (player.riotVerified) {
-          <span class="c-player-card__verified" role="img" aria-label="Riot ID verificado" title="Riot ID verificado"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
-        }
       </h3>
       <!-- Rango y karma al mismo nivel -->
       <div class="c-player-card__standing">
@@ -34,9 +31,6 @@
       @if (player.region) {
         <span>{{ player.region | uppercase }}</span>
       }
-      @if (player.accountLevel) {
-        <span>Nv. {{ player.accountLevel }}</span>
-      }
     </p>
     @if (player.lookingForTeam) {
       <span class="c-badge c-badge--lft">Busca equipo</span>
@@ -49,7 +43,6 @@
       {{ player.schedule | label: 'schedule' }}
     </span>
     <div class="c-player-card__actions">
-      <app-copy-riot-id [riotId]="player.riotId" variant="icon" />
       @if (canMessage) {
         <button class="c-player-card__msg-btn" (click)="sendMessage($event)" title="Enviar mensaje" aria-label="Enviar mensaje">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>

@@ -2,6 +2,9 @@
 /**
  * MIGRACIÓN MONGO → SUPABASE - PremadeGG
  *
+ * OBSOLETO: ya se ejecutó (2026-10-25) y no funciona con el esquema actual: escribe columnas que se
+ * quitaron en 20261109000004 y 20261226000001 (puuid, account_level, card_image). Queda como registro.
+ *
  * Copia todos los datos de MongoDB Atlas al proyecto de Supabase, conservando las
  * contraseñas (hash bcrypt) para que los usuarios entren con la misma de siempre.
  *

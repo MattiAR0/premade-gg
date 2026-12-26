@@ -184,16 +184,16 @@
               <a class="c-member__link" [routerLink]="['/profile', member.user._id]">
                 <div class="c-member__avatar">{{ member.user.riotId.charAt(0) }}</div>
                 <div class="c-member__info">
-                  <span class="c-member__name">{{ member.user.riotId }}</span>
+                  <span class="c-member__name">{{ riotIds[member.user._id] || member.user.riotId }}</span>
                   @if (member.user.rank) {
                     <app-rank-badge [rank]="member.user.rank" />
                   }
                   <app-karma-badge [karma]="member.user.karma" [count]="member.user.reviewCount" size="sm" />
                 </div>
               </a>
-              <!-- Para agregar al resto del grupo en el juego (Riot no tiene API de amigos) -->
-              @if (member.user._id !== auth.currentUser()?._id) {
-                <app-copy-riot-id [riotId]="member.user.riotId" variant="icon" />
+              <!-- Para agregar al resto del grupo en el juego. Solo lo reciben los miembros aceptados -->
+              @if (member.user._id !== auth.currentUser()?._id && riotIds[member.user._id]; as riotId) {
+                <app-copy-riot-id [riotId]="riotId" variant="icon" />
               }
               @if (isCreator && member.user._id !== post.author._id) {
                 <button

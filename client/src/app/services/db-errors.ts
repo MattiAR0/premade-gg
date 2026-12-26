@@ -11,6 +11,7 @@ const CHECK_MESSAGES: Record<string, string> = {
   profiles_coach_details_check: 'Los detalles de coach no pueden pasar de 500 caracteres.',
   profiles_favorite_agents_check: 'Elige como máximo 3 agentes favoritos de la lista.',
   profiles_roles_check: 'Elige como máximo 5 roles.',
+  riot_identities_riot_tag_check: 'El tag tiene de 3 a 5 letras o números.',
 };
 
 /** Tipos enum: nombre del tipo → qué campo es. */

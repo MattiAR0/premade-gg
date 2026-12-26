@@ -165,13 +165,17 @@
           <a class="c-member__link" [routerLink]="['/profile', player.user._id]">
             <div class="c-member__avatar">{{ player.user.riotId.charAt(0) }}</div>
             <div class="c-member__info">
-              <span class="c-member__name">{{ player.user.riotId }}</span>
+              <span class="c-member__name">{{ riotIds[player.user._id] || player.user.riotId }}</span>
               <span class="c-member__role-tag">{{ player.role | label: 'role' }}</span>
               @if (player.user.rank) {
               <app-rank-badge [rank]="player.user.rank" />
               }
             </div>
           </a>
+          <!-- Para agregarse en el juego. Solo lo reciben los jugadores del equipo -->
+          @if (player.user._id !== auth.currentUser()?._id && riotIds[player.user._id]; as riotId) {
+          <app-copy-riot-id [riotId]="riotId" variant="icon" />
+          }
           @if (player.user._id === team.owner._id) {
           <span class="c-badge c-badge--owner">Owner</span>
           }

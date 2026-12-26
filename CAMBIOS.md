@@ -4,6 +4,50 @@ Cambios del proyecto, del más reciente al más antiguo. Las normas para mantene
 
 ---
 
+## 2026-12-26 · Registro sin Riot ni HenrikDev: Riot ID y rango declarados
+
+**Commit:** sin commitear
+
+**Qué y por qué:** Riot no ha respondido a la solicitud del 2026-11-19 y habla de esperas de más de 12 meses. En producción nadie puede registrarse: `riot-validate` responde 502, casi seguro porque la clave de desarrollo caduca cada 24 h. Además, esa clave no se puede usar en un producto público y HenrikDev no es oficial. Mientras no haya clave de producción ni RSO, cada jugador escribe su Riot ID y su rango, y PremadeGG no pide nada a esas API.
+
+**Cambios:**
+- Migración `20261226000001_riot_id_declarado.sql`:
+  - `profiles.riot_id` guarda solo el nombre (público) y `riot_identities.riot_tag` el tag (privado). Se quita el tag de los avisos ya enviados.
+  - `declare_riot_account` sustituye a `riot-link`. Valida el formato, rechaza nombres con caracteres invisibles y aplica el filtro de palabras. Un Riot ID repetido no se rechaza: nadie comprueba de quién es.
+  - `get_riot_ids` da el Riot ID entero solo a uno mismo, a los aceptados en el mismo grupo y a los jugadores del mismo equipo, sin bloqueo y habiendo dado el propio. El coach y el staff no cuentan, porque se asignan sin que acepten.
+  - Se borran PUUID, nivel, tarjeta, fecha del rango y verificación, con sus tablas, funciones y tareas programadas.
+  - El historial de karma y suspensión de 90 días se reconoce por el email confirmado y se recupera al confirmarlo, no por el PUUID.
+  - `update_my_profile` acepta el rango. `search_users` ignora el tag.
+  - Quien quita su Riot ID aparece como "Sin nombre". Antes, su nombre nulo impedía abrir la página de su equipo.
+  - Una cuenta suspendida puede completar el alta y quitar su Riot ID, para poder llegar a Ajustes y recurrir.
+  - Versión `2026-12-26` de los términos y la privacidad.
+- Edge Functions: borradas `riot-link`, `riot-refresh`, `riot-validate`, `riot-verify`, `_shared/riot.ts` y `_shared/legal.ts`. Queda `delete-account`.
+- Web:
+  - registro y onboarding con rango; el formato del Riot ID se comprueba antes de crear la cuenta (`shared/riot-id.ts`) y los errores se ponen a la vista;
+  - campos del registro a todo el ancho en móvil;
+  - perfil con "Rango indicado por el jugador, sin verificar" y botón de copiar solo entre compañeros; Riot ID entero en los miembros del grupo y del equipo;
+  - editar perfil con rango y "Quitar foto"; ajustes con "Quitar Riot ID" en vez de "Desvincular";
+  - fuera el sello de verificado, el nivel y la tarjeta.
+- Textos legales y aviso de la portada actualizados. La cláusula de los 15 días de aviso admite cambios por seguridad o para corregir un fallo que impida usar el servicio (solo para cambios futuros).
+- Documentación: `README.md`, `DEPLOY.md`, `INDICE.md`, `BACKLOG.md`, `REGISTRO-ACTIVIDADES.md`, `PROCEDIMIENTO-BORRADO-RIOT.md`, `PROCEDIMIENTO-BRECHAS.md`, `RIOT-REGISTRO.md`, `client/README.md`. `scripts/migrate-mongo-to-supabase.mjs`, marcado como obsoleto.
+- Tests: `riot_declared.test.sql` (58) sustituye a `riot_verification.test.sql`; adaptados `security`, `terms` y el seed.
+
+**Verificación:**
+- `supabase test db`: 161 tests correctos (147 antes del cambio). `supabase db diff --local` sin diferencias: la migración también se aplica desde cero.
+- `ng build` sin errores. Sigue el aviso de presupuesto del bundle inicial (584,87 kB de 500 kB).
+- Navegador, en local: registro, tag erróneo, onboarding, grupo y equipo con compañero, perfil de un desconocido sin tag, cambio de rango, quitar y volver a escribir el Riot ID, borrar la cuenta y volver con el mismo email (recupera el karma 1,5 y avisa). Escritorio y 375 px.
+- Revisado con `revisor-supabase`, `auditor-seguridad`, `auditor-legal` y `verificador-ui`. Corregidos los hallazgos del cambio; lo previo, en BACKLOG.
+- Producción (solo lectura): 3 cuentas con el email confirmado; ningún nombre choca con las validaciones nuevas; ningún aviso contiene un tag; el historial de cuentas borradas está vacío.
+
+**Pendiente:**
+- Publicar, con el visto bueno de la titular y en este orden: migración, `delete-account`, web, borrar las cuatro funciones `riot-*` de la nube y quitar los secretos `RIOT_API_KEY`, `HENRIK_API_KEY` y `RATE_LIMIT_SECRET`. En producción se borran sin vuelta atrás 3 PUUID, 2 tarjetas y 2 niveles.
+- Los términos vigentes prometen 15 días de aviso. Pedir antes la aceptación expresa a las otras 2 personas, o esperar.
+- Los textos legales dan por hecho que se publica el 2026-12-26. Si es otro día, cambiar la fecha en la política, `legal-info.ts`, la migración y los tests.
+- Contar a Riot el cambio con un mensaje en el portal.
+- Límites conocidos: nadie comprueba el rango ni de quién es el Riot ID, y con otro email se evita el historial de karma.
+
+---
+
 ## 2026-11-19 · Skill security-audit de Cloudflare
 
 **Commit:** este commit

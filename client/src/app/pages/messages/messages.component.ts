@@ -172,7 +172,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
     }
     const other = this.getOtherParticipant(conversation);
     if (!other) return null;
-    return other.cardImage || other.profileImage;
+    return other.profileImage;
   }
 
   /** Obtiene la inicial de una conversación */

@@ -3,12 +3,12 @@ export interface User {
 
   // Identidad
   email?: string;
+  /** Nombre de juego que declara el jugador, sin el tag. El Riot ID entero solo lo da ApiService.getRiotIds. */
   riotId: string;
-  /** Ha demostrado con la tarjeta de jugador que la cuenta de Riot es suya */
-  riotVerified?: boolean;
   region: 'eu' | 'na' | 'ap' | 'kr';
 
   // Datos de juego
+  /** Rango que declara el jugador (nadie lo comprueba) */
   rank: string;
   /** Rol principal (= roles[0]); lo mantiene la base de datos */
   role: string;
@@ -20,14 +20,11 @@ export interface User {
   reviewCount?: number;
   /** Karma ajustado (media bayesiana): decide orden, filtros y requisitos. Una cuenta nueva vale 3,5. */
   trustKarma?: number;
-  accountLevel: number | null;
-  cardImage: string | null;
-  lastRankUpdate: string | null;
 
   // Perfil
   bio: string;
   profileImage: string | null;
-  profileImageType: 'upload' | 'avatar' | 'riot_card';
+  profileImageType: 'upload' | 'avatar';
   favoriteAgents: string[];
   favoriteRole: string | null;
   socialLinks: {
@@ -46,7 +43,7 @@ export interface User {
   isCoach: boolean;
   coachDetails: string;
 
-  /** false hasta que el usuario vincula su Riot ID (p. ej. tras entrar con Google/Discord) */
+  /** false hasta que el usuario escribe su Riot ID (p. ej. tras entrar con Google/Discord) */
   onboarded?: boolean;
 
   /** Solo en get_me: puede moderar denuncias */

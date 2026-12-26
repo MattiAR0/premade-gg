@@ -45,7 +45,7 @@
     <h3>Los que nos das tú</h3>
     <ul>
       <li><strong>Cuenta:</strong> email y contraseña (guardada cifrada por nuestro proveedor de autenticación). Hoy la cuenta solo se crea con email; si algún día se puede entrar con otros servicios, lo diremos aquí antes.</li>
-      <li><strong>Riot ID</strong> (nombre y tag), región, roles que juegas y horario.</li>
+      <li><strong>Datos de juego:</strong> Riot ID (nombre y tag), región, rango, roles y horario. Los escribes tú: no los comprobamos ni pedimos nada a Riot Games.</li>
       <li><strong>Perfil:</strong> biografía, foto o imagen de perfil, agentes favoritos, redes sociales, disponibilidad, si buscas equipo y si eres coach.</li>
       <li><strong>Lo que publicas:</strong> grupos LFG, equipos, valoraciones a otros jugadores, mensajes y solicitudes.</li>
       <li><strong>Denuncias y recursos</strong> que envías, y a quién bloqueas.</li>
@@ -54,21 +54,19 @@
     </ul>
     <h3>Los que obtenemos de otras fuentes</h3>
     <ul>
-      <li><strong>Riot Games:</strong> al vincular tu Riot ID comprobamos con la API de Riot que la cuenta existe y guardamos su identificador interno (PUUID).</li>
-      <li><strong>HenrikDev API</strong> (servicio de terceros, no oficial de Riot): tu rango competitivo, nivel de cuenta y tarjeta de jugador de Valorant. Si verificas tu Riot ID, también la tarjeta que llevabas en tus últimas partidas y cuándo empezaron (solo para comprobar el reto; no guardamos tu historial de partidas).</li>
       <li><strong>Otros usuarios:</strong> las valoraciones que te dejan (y tu karma, que es su media), las denuncias sobre ti y lo que cuentan en ellas.</li>
     </ul>
     <h3>Los que se generan al usar el servicio</h3>
     <ul>
       <li>Con quién has coincidido en grupos y equipos (para saber a quién puedes valorar).</li>
       <li>Notificaciones, mensajes leídos y decisiones de moderación sobre tu cuenta.</li>
-      <li>Contadores técnicos para limitar abusos: tu identificador de usuario o, si no has iniciado sesión, un código derivado de tu IP que cambia cada día y no permite recuperarla.</li>
+      <li>Contadores técnicos para limitar abusos: tu identificador de usuario y cuántas veces haces cada acción.</li>
       <li>Registros técnicos de nuestros proveedores de alojamiento (por ejemplo, la IP y la fecha de cada petición), por seguridad.</li>
     </ul>
     <p>No usamos analítica, publicidad ni cookies de terceros. Si algún día lo hacemos, te pediremos permiso antes y actualizaremos esta política.</p>
     <h3>Qué datos son obligatorios</h3>
     <p>
-      Para crear la cuenta necesitamos tu email, tu Riot ID, tu región, tu rol y tu
+      Para crear la cuenta necesitamos tu email, tu Riot ID, tu región, tu rango, tu rol y tu
       horario: sin ellos no podemos prestarte el servicio. El resto de datos del perfil es opcional.
     </p>
 
@@ -84,19 +82,11 @@
             <td>Ejecución del contrato que aceptas con los términos de uso (art. 6.1.b).</td>
           </tr>
           <tr>
-            <td>Comprobar tu Riot ID y mostrar tu rango.</td>
+            <td>Mostrar tu nombre de juego y tu rango en tu perfil, y dar tu Riot ID entero a los jugadores con los que compartes grupo o equipo, para que podáis agregaros en el juego.</td>
             <td>Ejecución del contrato (art. 6.1.b).</td>
           </tr>
           <tr>
-            <td>Verificar, si lo pides, que el Riot ID es tuyo con tu tarjeta de jugador y mostrar el sello «Riot ID verificado».</td>
-            <td>Ejecución del contrato (art. 6.1.b).</td>
-          </tr>
-          <tr>
-            <td>Asignar un Riot ID sin verificar a otra cuenta que demuestra que es suyo.</td>
-            <td>Interés legítimo en evitar la suplantación de jugadores (art. 6.1.f).</td>
-          </tr>
-          <tr>
-            <td>Conservar el karma y la suspensión de una cuenta borrada para que no se puedan limpiar borrando la cuenta y volviendo con el mismo Riot ID.</td>
+            <td>Conservar el karma y la suspensión de una cuenta borrada para que no se puedan limpiar borrando la cuenta y volviendo con el mismo email.</td>
             <td>Interés legítimo en que el sistema de reputación y las sanciones sean fiables (art. 6.1.f).</td>
           </tr>
           <tr>
@@ -127,13 +117,17 @@
     <h2 id="publico">4. Qué ven los demás</h2>
     <p>
       {{ legal.siteName }} es una plataforma para encontrar compañeros, así que parte de tu información es pública,
-      también para quien no tiene cuenta: tu Riot ID (y si está verificado), región, rango, nivel, tarjeta, roles, horario, biografía,
-      agentes favoritos, redes sociales, foto, karma y número de valoraciones, las valoraciones que recibes (con el
-      Riot ID de quien las escribe), tus grupos LFG y tus equipos. Tu identificador interno de Riot (PUUID) no es
-      público desde el 9 de noviembre de 2026 (antes se podía leer técnicamente): solo lo usa nuestro servidor.
+      también para quien no tiene cuenta: tu nombre de juego (sin el tag), región, rango, roles, horario, biografía,
+      agentes favoritos, redes sociales, foto, disponibilidad, si buscas equipo o eres coach y lo que cuentes sobre ello,
+      karma y número de valoraciones, las valoraciones que recibes (con el
+      nombre de juego de quien las escribe), tus grupos LFG y tus equipos.
     </p>
     <p>
-      Si alguien ha vinculado tu Riot ID sin tu permiso, denúncialo desde su perfil o escríbenos a
+      El tag de tu Riot ID (lo que va detrás de la almohadilla) no es público: solo lo ven los jugadores que están
+      contigo en un grupo, ya aceptados, o en un equipo, y nunca alguien a quien bloqueas o que te bloquea.
+    </p>
+    <p>
+      Como no comprobamos el Riot ID, alguien podría escribir el tuyo. Si ha pasado, denúncialo desde su perfil o escríbenos a
       <a [href]="mailto">{{ legal.contactEmail }}</a> y lo retiraremos, aunque no tengas cuenta en {{ legal.siteName }}.
     </p>
     <p>
@@ -154,12 +148,9 @@
       a <a [href]="mailto">{{ legal.contactEmail }}</a>.
     </p>
     <p>
-      Hay otras dos decisiones automáticas ligadas al Riot ID. Si otra persona demuestra con su tarjeta de jugador que
-      un Riot ID que tú no habías verificado es suyo, tu cuenta pierde ese Riot ID y vuelve al paso de vincular uno
-      propio; te avisamos con una notificación. Y si vinculas un Riot ID cuya cuenta anterior se borró hace menos de
-      90 días, recuperas su suspensión y, si era bajo, su karma (el karma alto solo si lo verificas); también te
-      avisamos. Si crees que alguna es errónea, escríbenos a <a [href]="mailto">{{ legal.contactEmail }}</a> y la
-      revisará una persona. Verificar tu Riot ID evita la primera.
+      Hay otra decisión automática: si creas una cuenta con el email de otra que se borró hace menos de 90 días y lo
+      confirmas, recuperas el karma de aquella cuenta y, si seguía vigente, su suspensión. Te avisamos con una notificación. Si
+      crees que es un error, escríbenos a <a [href]="mailto">{{ legal.contactEmail }}</a> y lo revisará una persona.
     </p>
 
     <h2 id="moderacion">6. Denuncias, moderación y bloqueos</h2>
@@ -180,10 +171,9 @@
 
     <h2 id="conservacion">7. Cuánto tiempo los guardamos</h2>
     <ul>
-      <li><strong>Datos de tu cuenta de Riot</strong> (Riot ID, PUUID, rango, nivel y tarjeta): hasta que la desvincules (Ajustes de cuenta → Desvincular Riot ID) o borres tu cuenta. Al desvincularla los borramos y guardamos 90 días solo una huella seudonimizada del PUUID (un HMAC con clave secreta; sigue siendo un dato personal), también si cambias a otro Riot ID, para que borrar después la cuenta no limpie el karma.</li>
+      <li><strong>Riot ID y rango:</strong> hasta que los quites (Ajustes de cuenta → Quitar Riot ID) o borres tu cuenta. Hasta el 26 de diciembre de 2026 guardábamos también tu identificador interno de Riot (PUUID), tu nivel y tu tarjeta de jugador; los hemos borrado.</li>
       <li><strong>Cuenta y perfil:</strong> hasta que borres tu cuenta (Ajustes de cuenta → Borrar cuenta). Al borrarla eliminamos tu perfil, tus fotos, tus grupos LFG, tus mensajes, los chats directos en los que participabas (también los mensajes de la otra persona) y las valoraciones que escribiste y recibiste. Los equipos que creaste pasan a otro miembro (se borran si no queda nadie). Solo se conservan, con los plazos de esta sección, el historial de karma y suspensión (90 días) y las denuncias y decisiones de moderación (12 meses).</li>
-      <li><strong>Karma de una cuenta borrada:</strong> si al borrarla tenías valoraciones o una suspensión vigente, guardamos hasta 90 días la suma y el número de valoraciones y la fecha de fin de la suspensión, junto a una huella de tu identificador de Riot (PUUID) calculada con una clave secreta. La huella nos permite reconocer el mismo Riot ID sin guardarlo, pero sigue siendo un dato personal (está seudonimizado, no anonimizado) y puedes ejercer tus derechos sobre ella. No guardamos el Riot ID, el PUUID ni las valoraciones en sí. Si en esos 90 días se vincula el mismo Riot ID, la cuenta nueva recupera la suspensión y, si era bajo, el karma; un karma alto solo se recupera verificando el Riot ID, para que no se lo lleve otra persona. Siempre avisamos de lo recuperado. Pasados los 90 días se borra, aunque la suspensión no hubiera terminado.</li>
-      <li><strong>Verificación del Riot ID:</strong> el reto (Riot ID, PUUID, la tarjeta de tu última partida y cuándo cumpliste cada paso), hasta 2 días; la fecha de verificación, mientras tengas cuenta.</li>
+      <li><strong>Karma de una cuenta borrada:</strong> si al borrarla tenías valoraciones o una suspensión vigente, guardamos hasta 90 días la suma y el número de valoraciones y la fecha de fin de la suspensión, junto a una huella de tu email calculada con una clave secreta. La huella nos permite reconocer el mismo email sin guardarlo, pero sigue siendo un dato personal (está seudonimizado, no anonimizado) y puedes ejercer tus derechos sobre ella. No guardamos el email, el Riot ID ni las valoraciones en sí. Si en esos 90 días creas una cuenta con el mismo email y lo confirmas, recuperas el karma y la suspensión, y te avisamos. Pasados los 90 días se borra, aunque la suspensión no hubiera terminado.</li>
       <li><strong>Mensajes:</strong> 90 días.</li>
       <li><strong>Grupos LFG:</strong> 24 horas.</li>
       <li><strong>Notificaciones:</strong> 30 días; el resultado de una denuncia, 90 días; las decisiones de moderación y de recursos, 7 meses.</li>
@@ -204,12 +194,14 @@
       <li><strong>Vercel Inc.</strong> (alojamiento de la web y entrega de contenidos).</li>
       <li><strong>Google LLC</strong> (Gmail): el buzón del email de contacto, donde recibimos lo que nos escribes, y el envío de los emails de tu cuenta (confirmar el email, recuperar la contraseña y cambiar el email).</li>
     </ul>
-    <p>Y, para que el servicio funcione, se comunican datos a:</p>
-    <ul>
-      <li><strong>Riot Games, Inc.</strong>: tu Riot ID, para comprobar la cuenta.</li>
-      <li><strong>HenrikDev API</strong>: tu Riot ID y región, para obtener tu rango, nivel y tarjeta, y tu PUUID si verificas tu Riot ID, para consultar tus últimas partidas.</li>
-      <li><strong>valorant-api.com</strong> y los sitios donde estén alojadas las fotos de perfil o logos que enlazan los usuarios: al cargar esas imágenes, tu navegador les envía tu IP.</li>
-    </ul>
+    <p>
+      Además, al cargar los iconos de agentes (<strong>valorant-api.com</strong>, un servicio no oficial) y las fotos de
+      perfil o logos que enlazan los usuarios, tu navegador envía tu IP a los sitios donde están alojados.
+    </p>
+    <p>
+      No enviamos datos tuyos a Riot Games ni consultamos su API. Hasta el 26 de diciembre de 2026 sí lo hacíamos, y
+      también con HenrikDev API, para comprobar el Riot ID y obtener el rango.
+    </p>
     <p>
       Algunos de estos proveedores son estadounidenses o tienen servidores fuera del Espacio Económico Europeo. En ese
       caso, las transferencias se basan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales
@@ -247,7 +239,8 @@
     <h2 id="cambios">11. Cambios en esta política</h2>
     <p>
       Si cambiamos esta política de forma importante, te avisaremos en la web con al menos 15 días de antelación,
-      salvo que el cambio lo exija la ley.
+      salvo que el cambio lo exija la ley o sea necesario por seguridad o para corregir un fallo que impida usar el
+      servicio.
     </p>
 
     <p class="c-legal__note">

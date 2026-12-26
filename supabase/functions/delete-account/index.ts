@@ -1,5 +1,5 @@
 // POST /functions/v1/delete-account  (requiere sesión)
-// Body: { confirmation: "<Riot ID>" | "BORRAR" }
+// Body: { confirmation: "<nombre de juego>" | "BORRAR" }
 // Borra la cuenta del usuario que llama: primero sus archivos de Storage y después
 // auth.users, que arrastra el perfil y todos sus datos (ver 20261103000002_delete_account.sql).
 // Borrar de auth.users necesita service role, por eso no es una RPC.
@@ -14,7 +14,7 @@ Deno.serve(handle(async (req) => {
   const body = await readJson<{ confirmation?: string }>(req);
 
   // Misma comprobación que el modal: evita borrados por una llamada accidental.
-  // El Riot ID no distingue mayúsculas (como en Riot); BORRAR va tal cual.
+  // riot_id es el nombre de juego sin el tag y no distingue mayúsculas; BORRAR va tal cual.
   const { data: profile, error: profileError } = await admin
     .from('profiles')
     .select('riot_id')
@@ -25,7 +25,7 @@ Deno.serve(handle(async (req) => {
   const confirmation = body.confirmation?.trim() ?? '';
   const riotId: string | null = profile?.riot_id ?? null;
   const valid = confirmation === CONFIRM_WORD || (!!riotId && confirmation.toLowerCase() === riotId.toLowerCase());
-  if (!valid) throw new HttpError(400, `Escribe tu Riot ID o ${CONFIRM_WORD} para confirmar`);
+  if (!valid) throw new HttpError(400, `Escribe tu nombre de juego o ${CONFIRM_WORD} para confirmar`);
 
   // Avatares subidos (avatars/<user_id>/...), antes que la cuenta: si algo falla,
   // como mucho se pierde la foto y se puede reintentar; al revés quedarían fotos

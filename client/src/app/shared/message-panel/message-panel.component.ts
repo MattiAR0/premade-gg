@@ -49,7 +49,7 @@ export class MessagePanelComponent {
     }
     const other = this.getOtherParticipant(conversation);
     if (!other) return null;
-    return other.cardImage || other.profileImage;
+    return other.profileImage;
   }
 
   /** Obtiene la inicial */

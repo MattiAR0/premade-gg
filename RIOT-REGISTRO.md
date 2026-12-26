@@ -1,6 +1,6 @@
 ---
 tags: [premadegg, riot, registro]
-actualizado: 2026-11-19
+actualizado: 2026-12-26
 ---
 
 # Registro de PremadeGG en el Riot Developer Portal
@@ -10,6 +10,8 @@ Vuelta al [[INDICE]]. Contexto en [[BACKLOG]] y [[AUDITORIA-2026-11-05]].
 ## Notas internas (español, no pegar en el formulario)
 
 **Estado de la solicitud:** enviada el 2026-11-19. App ID 910019, Product Group "Default Group", Product URL https://premade-gg.vercel.app/, foco VALORANT, propietario en el portal: la cuenta de Riot Matt1AR#004. Verificación con `riot.txt` aceptada ("Verification code found and validated!"). Estado: **Pending Review**. En la ficha solo se ve la descripción detallada: el resto se manda como mensaje (sección "Mensaje complementario", al final).
+
+**Cambio de rumbo (2026-12-26, sin publicar todavía):** PremadeGG deja de usar la clave de desarrollo y HenrikDev. El Riot ID y el rango los escribe cada jugador, sin comprobar, y el tag solo lo ven los compañeros de grupo o equipo. **Los textos en inglés de abajo describen la versión que se envió el 2026-11-19 y ya no coinciden en eso** (HenrikDev, `account-v1`, verificación con la tarjeta, hash del PUUID). Al publicar hay que contárselo a Riot con un mensaje en el portal; se redacta con `redactor-riot`.
 
 **Qué falta antes de enviar** (repasado el 2026-11-19)
 

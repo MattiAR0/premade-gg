@@ -5,10 +5,12 @@ export interface LoginRequest {
   password: string;
 }
 
-/** Datos de Riot que se piden al vincular la cuenta (registro u onboarding) */
+/** Datos de juego que declara el usuario (registro u onboarding) */
 export interface OnboardingRequest {
+  /** Entero: "Nombre#TAG" */
   riotId: string;
   region: string;
+  rank: string;
   role: string;
   schedule: string;
   /** Acepta los términos y la privacidad y declara tener la edad mínima */

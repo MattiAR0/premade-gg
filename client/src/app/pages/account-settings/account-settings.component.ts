@@ -7,11 +7,10 @@ import { DialogDirective } from '../../shared/dialog/dialog.directive';
 import { DatePipe } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { MyModerationDecision } from '../../models/report.model';
-import { RiotVerifyComponent } from '../../shared/riot-verify/riot-verify.component';
 
 const PROVIDER_LABELS: Record<string, string> = { google: 'Google', discord: 'Discord' };
 
-/** Palabra alternativa al Riot ID para confirmar el borrado (la Edge Function acepta la misma) */
+/** Palabra alternativa al nombre de juego para confirmar el borrado (la Edge Function acepta la misma) */
 export const DELETE_CONFIRM_WORD = 'BORRAR';
 
 /**
@@ -21,7 +20,7 @@ export const DELETE_CONFIRM_WORD = 'BORRAR';
 @Component({
   selector: 'app-account-settings',
   standalone: true,
-  imports: [FormsModule, RouterLink, DialogDirective, DatePipe, RiotVerifyComponent],
+  imports: [FormsModule, RouterLink, DialogDirective, DatePipe],
   templateUrl: './account-settings.component.html',
   styleUrl: './account-settings.component.scss',
 })
@@ -46,7 +45,9 @@ export class AccountSettingsComponent implements OnInit {
   passwordError = '';
   passwordSuccess = '';
 
-  // Desvincular el Riot ID
+  // Riot ID
+  /** "Nombre#TAG"; vacío hasta que se carga */
+  fullRiotId = '';
   showUnlinkModal = false;
   unlinking = false;
   unlinkError = '';
@@ -69,18 +70,27 @@ export class AccountSettingsComponent implements OnInit {
     private readonly cdr: ChangeDetectorRef,
   ) {}
 
-  /** El servicio ya ha actualizado el usuario (riotVerified); solo hay que repintar */
-  onRiotVerified(): void {
-    this.cdr.markForCheck();
-  }
-
   ngOnInit(): void {
     this.loadAccount();
+    this.loadRiotId();
     this.api.getMyModerationDecisions().subscribe({
       next: (decisions) => {
         this.decisions = decisions;
         this.cdr.markForCheck();
       },
+    });
+  }
+
+  private loadRiotId(): void {
+    const id = this.authService.currentUser()?._id;
+    if (!id) return;
+    this.api.getRiotIds([id]).subscribe({
+      next: (ids) => {
+        this.fullRiotId = ids[id] ?? '';
+        this.cdr.markForCheck();
+      },
+      // Sin el tag se muestra solo el nombre
+      error: () => undefined,
     });
   }
 
@@ -103,6 +113,7 @@ export class AccountSettingsComponent implements OnInit {
     return names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names.at(-1)}` : names[0] ?? '';
   }
 
+  /** Nombre de juego, sin el tag: es lo que se escribe para confirmar el borrado */
   get riotId(): string {
     return this.authService.currentUser()?.riotId ?? '';
   }
@@ -181,7 +192,7 @@ export class AccountSettingsComponent implements OnInit {
   }
 
   // ── Borrar cuenta ────────────────────────────────────
-  /** "BORRAR" tal cual o el Riot ID sin distinguir mayúsculas (Riot tampoco las distingue) */
+  /** "BORRAR" tal cual o el nombre de juego sin distinguir mayúsculas (Riot tampoco las distingue) */
   get deleteConfirmed(): boolean {
     const value = this.deleteConfirmation.trim();
     return value === this.confirmWord || (!!this.riotId && value.toLowerCase() === this.riotId.toLowerCase());
@@ -209,7 +220,7 @@ export class AccountSettingsComponent implements OnInit {
       },
       error: (err) => {
         this.unlinking = false;
-        this.unlinkError = err.error?.message || 'No se pudo desvincular. Inténtalo de nuevo.';
+        this.unlinkError = err.error?.message || 'No se pudo quitar el Riot ID. Inténtalo de nuevo.';
         this.cdr.markForCheck();
       },
     });

@@ -9,10 +9,11 @@ Nota de entrada del vault de Obsidian. La raíz del repositorio es el vault: cad
 
 Proyecto personal (empezó como TFG): plataforma LFG de Valorant basada en reputación (karma), que se quiere presentar a Riot Games. Frontend Angular en `client/`, backend Supabase en `supabase/`. En producción en premade-gg.vercel.app.
 
-## Estado actual (2026-11-09)
+## Estado actual (2026-12-26)
 
-- Rama de trabajo `migrate-supabase`. Lo último publicado (2026-11-09): la verificación provisional del Riot ID, el karma que se conserva al borrar la cuenta y la versión `2026-11-09` de los términos (ver [[CAMBIOS]]).
-- Siguiente trabajo: los pendientes de [[BACKLOG]], empezando por decidir si la verificación lleva una versión nueva de los términos.
+- Rama de trabajo `migrate-supabase`. Hecho en local, sin publicar: registro con Riot ID y rango declarados, sin llamar a Riot ni a HenrikDev (ver [[CAMBIOS]]). En producción el registro sigue roto (502 en `riot-validate`) hasta que se publique.
+- La solicitud a Riot sigue en Pending Review ([[RIOT-REGISTRO]]).
+- Siguiente trabajo: publicarlo y los pendientes de [[BACKLOG]].
 
 ## Documentos vivos
 
@@ -68,8 +69,9 @@ Están en `.impeccable/critique/`. Obsidian oculta las carpetas que empiezan por
 - `20261109000002_verificacion_riot_id.sql`: verificación del Riot ID, historial de 90 días al borrar una cuenta con karma o suspensión, y liberación de Riot ID sin verificar.
 - `20261109000003_terminos_version.sql`: versión `2026-11-09` de los términos y la privacidad.
 - `20261109000004_riot_identities.sql`: PUUID en una tabla privada, vincular en una transacción (`link_riot_account`) y desvincular el Riot ID (`unlink_my_riot_account`).
+- `20261226000001_riot_id_declarado.sql`: Riot ID y rango declarados, sin Riot ni HenrikDev; tag privado (`get_riot_ids`); quita PUUID, nivel, tarjeta y verificación; el historial de 90 días se reconoce por el email.
 
-**Edge Functions** (`supabase/functions/`): `riot-validate` (público, valida un Riot ID), `riot-link` (onboarding), `riot-refresh` (refresca rango, con 1 h de espera), `delete-account` (borra la cuenta del usuario que llama), `riot-verify` (reto para verificar el Riot ID con la tarjeta de jugador).
+**Edge Functions** (`supabase/functions/`): `delete-account` (borra la cuenta del usuario que llama).
 
 ## Agentes de Claude Code
 

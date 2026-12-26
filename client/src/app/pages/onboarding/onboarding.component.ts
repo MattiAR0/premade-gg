@@ -3,16 +3,17 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { LabelPipe } from '../../shared/pipes/label.pipe';
-import { RiotVerifyComponent } from '../../shared/riot-verify/riot-verify.component';
+import { VALORANT_RANKS } from '../../models/user.model';
+import { riotIdError } from '../../shared/riot-id';
 
 /**
- * Vinculación del Riot ID. Obligatoria para quien entra con Google/Discord
+ * Riot ID y rango que declara el jugador. Obligatorio para quien entra con Google/Discord
  * o no terminó el registro: sin rango ni rol no puede usar el LFG.
  */
 @Component({
   selector: 'app-onboarding',
   standalone: true,
-  imports: [FormsModule, LabelPipe, RiotVerifyComponent],
+  imports: [FormsModule, LabelPipe],
   templateUrl: './onboarding.component.html',
   styleUrl: '../register/register.component.scss',
 })
@@ -20,14 +21,12 @@ export class OnboardingComponent implements OnInit {
   gameName = '';
   tagLine = '';
   region = 'eu';
+  rank = '';
   role = '';
   schedule = '';
 
   errorMessage = '';
   loading = false;
-
-  /** Riot ID que tiene otra cuenta sin verificar: se puede recuperar verificándolo */
-  claim: { riotId: string; region: string } | null = null;
 
   readonly regions = [
     { value: 'eu', label: 'Europa' },
@@ -36,6 +35,7 @@ export class OnboardingComponent implements OnInit {
     { value: 'kr', label: 'Corea' },
   ];
 
+  readonly ranks = VALORANT_RANKS;
   readonly roles = ['Duelist', 'Controller', 'Initiator', 'Sentinel', 'Flex'];
   readonly schedules = ['Weekends', 'Evenings', 'Late Night', 'Mornings', 'Flexible'];
 
@@ -61,6 +61,7 @@ export class OnboardingComponent implements OnInit {
       this.tagLine = pending.riotId.slice(idx + 1);
     }
     this.region = pending.region || this.region;
+    this.rank = pending.rank || '';
     this.role = pending.role || '';
     this.schedule = pending.schedule || '';
     this.cdr.markForCheck();
@@ -70,22 +71,26 @@ export class OnboardingComponent implements OnInit {
   acceptTerms = false;
   termsError = false;
 
+  /** Muestra el error y lo pone a la vista: el aviso está arriba del formulario y el botón, abajo */
+  private fail(message: string): void {
+    this.loading = false;
+    this.errorMessage = message;
+    this.cdr.markForCheck();
+    setTimeout(() => document.querySelector('.c-auth-card__error')?.scrollIntoView({ block: 'center' }));
+  }
+
   onSubmit(): void {
     this.errorMessage = '';
     if (!this.acceptTerms) {
       this.termsError = true;
-      this.errorMessage = 'Para usar PremadeGG tienes que aceptar los términos de uso y tener 16 años o más.';
-      return;
+      return this.fail('Para usar PremadeGG tienes que aceptar los términos de uso y tener 16 años o más.');
     }
     this.termsError = false;
 
-    if (!this.gameName.trim() || !this.tagLine.trim()) {
-      this.errorMessage = 'Introduce tu nombre de juego y tag';
-      return;
-    }
-    if (!this.role || !this.schedule) {
-      this.errorMessage = 'Selecciona tu rol y horario de juego';
-      return;
+    const riotError = riotIdError(this.gameName, this.tagLine);
+    if (riotError) return this.fail(riotError);
+    if (!this.rank || !this.role || !this.schedule) {
+      return this.fail('Selecciona tu rango, tu rol y tu horario de juego');
     }
 
     this.loading = true;
@@ -93,30 +98,15 @@ export class OnboardingComponent implements OnInit {
       .completeOnboarding({
         riotId: `${this.gameName.trim()}#${this.tagLine.trim()}`,
         region: this.region,
+        rank: this.rank,
         role: this.role,
         schedule: this.schedule,
         acceptTerms: this.acceptTerms,
       })
       .subscribe({
         next: () => this.router.navigateByUrl(this.returnUrl),
-        error: (err) => {
-          this.loading = false;
-          this.errorMessage = err.error?.message || 'No se pudo vincular tu cuenta de Riot';
-          this.claim = err.error?.code === 'riot_id_claimable'
-            ? { riotId: `${this.gameName.trim()}#${this.tagLine.trim()}`, region: this.region }
-            : null;
-          this.cdr.markForCheck();
-          // El aviso (y el reto para recuperar el Riot ID) está arriba del formulario
-          setTimeout(() => document.querySelector('.c-auth-card__error')?.scrollIntoView({ block: 'center' }));
-        },
+        error: (err) => this.fail(err.error?.message || 'No se pudo guardar tu Riot ID. Inténtalo de nuevo.'),
       });
-  }
-
-  /** Reto superado: se vincula el Riot ID y se le quita a la otra cuenta */
-  onClaimVerified(): void {
-    this.errorMessage = '';
-    this.claim = null;
-    this.onSubmit();
   }
 
   logout(): void {

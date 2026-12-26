@@ -23,7 +23,7 @@ export class UserPickerComponent {
   @Input() selected: User[] = [];
   @Output() selectedChange = new EventEmitter<User[]>();
   @Input() max = 9;
-  @Input() placeholder = 'Buscar jugador por Riot ID...';
+  @Input() placeholder = 'Buscar jugador por nombre...';
 
   query = '';
   results: User[] = [];
@@ -76,6 +76,6 @@ export class UserPickerComponent {
   }
 
   avatarOf(user: User): string | null {
-    return user.profileImage || user.cardImage || null;
+    return user.profileImage;
   }
 }

@@ -51,7 +51,7 @@ export const routes: Routes = [
   },
   {
     path: 'onboarding',
-    title: 'Vincula tu Riot ID · PremadeGG',
+    title: 'Completa tu perfil · PremadeGG',
     loadComponent: () =>
       import('./pages/onboarding/onboarding.component').then((m) => m.OnboardingComponent),
     canActivate: [onboardingGuard],

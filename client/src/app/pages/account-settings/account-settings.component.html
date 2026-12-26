@@ -61,24 +61,19 @@
   @if (me.onboarded) {
   <section class="c-account__section" aria-labelledby="account-riot-title">
     <h2 class="c-account__title" id="account-riot-title">Riot ID</h2>
-    <p class="c-account__text">Riot ID vinculado: <strong class="c-account__value">{{ me.riotId }}</strong></p>
-    @if (me.riotVerified) {
-    <p class="c-account__success">Verificado: has demostrado que la cuenta de Riot es tuya. Nadie más puede vincularlo.</p>
-    } @else {
-    <p class="c-account__hint">
-      Sin verificar. Si otra persona demuestra que este Riot ID es suyo, se le asigna a ella: tu cuenta lo pierde, te
-      avisamos y tendrás que vincular otro. Verificarlo lo evita y muestra el sello «Riot ID verificado», visible para
-      todos.
+    <p class="c-account__text">
+      Tu Riot ID: <strong class="c-account__value">{{ fullRiotId || me.riotId }}</strong>
     </p>
-    <app-riot-verify (verified)="onRiotVerified()" />
-    }
     <p class="c-account__hint">
-      Puedes desvincular tu Riot ID sin borrar la cuenta: borramos tu Riot ID, tu identificador de Riot (PUUID), tu rango,
-      tu nivel y tu tarjeta. Tu perfil, tu karma y tus mensajes se quedan, y tendrás que vincular un Riot ID para seguir
-      usando PremadeGG.
+      Lo escribiste tú y no lo comprobamos con Riot. Tu nombre es público; el tag solo lo ven los jugadores con los que
+      compartes grupo o equipo.
+    </p>
+    <p class="c-account__hint">
+      Si te equivocaste o lo has cambiado, quítalo y escríbelo de nuevo. Al quitarlo borramos tu Riot ID y tu rango y
+      cerramos tus grupos abiertos. Tu perfil, tu karma y tus mensajes se quedan.
     </p>
     <div class="c-account__actions">
-      <button class="c-btn c-btn--ghost" type="button" (click)="openUnlinkModal()">Desvincular Riot ID</button>
+      <button class="c-btn c-btn--ghost" type="button" (click)="openUnlinkModal()">Quitar Riot ID</button>
     </div>
   </section>
   }
@@ -169,8 +164,8 @@
     <p class="c-account__text">
       Se borran tu perfil, tus grupos LFG, los equipos que creaste, tus mensajes y las valoraciones que has escrito y
       recibido. El karma de los jugadores que valoraste se recalcula sin tus valoraciones. Si tenías valoraciones o una
-      suspensión, guardamos hasta 90 días una huella seudonimizada de tu identificador de Riot con tu karma y tu
-      suspensión: si se vuelve a vincular el mismo Riot ID, se recuperan y avisamos. También conservamos 12 meses las
+      suspensión, guardamos hasta 90 días una huella seudonimizada de tu email con tu karma y tu suspensión: si vuelves
+      a crear una cuenta con el mismo email, se recuperan y te avisamos. También conservamos 12 meses las
       denuncias y decisiones de moderación en las que participaste.
       <strong class="c-account__value">No se puede deshacer.</strong>
     </p>
@@ -181,20 +176,19 @@
   }
 </main>
 
-<!-- ── Modal: desvincular el Riot ID ──────────────── -->
+<!-- ── Modal: quitar el Riot ID ───────────────────── -->
 @if (showUnlinkModal) {
 <div class="c-modal-overlay" (click)="closeUnlinkModal()">
   <div class="c-modal c-modal--small" role="alertdialog" aria-modal="true" aria-labelledby="account-unlink-modal-title"
     aria-describedby="account-unlink-modal-text" appDialog (dismiss)="closeUnlinkModal()"
     (click)="$event.stopPropagation()">
     <header class="c-modal__header">
-      <h2 class="c-modal__title" id="account-unlink-modal-title">Desvincular Riot ID</h2>
+      <h2 class="c-modal__title" id="account-unlink-modal-title">Quitar Riot ID</h2>
     </header>
     <div class="c-modal__form">
       <p class="c-modal__text" id="account-unlink-modal-text">
-        Borraremos tu Riot ID, tu identificador de Riot, tu rango, tu nivel y tu tarjeta, y se cerrarán tus grupos LFG
-        abiertos. Si lo tenías verificado, perderás el sello. Tu perfil, tu karma y tus mensajes se quedan. Durante 90 días
-        guardamos una huella seudonimizada de tu identificador de Riot para que borrar la cuenta después no limpie el karma.
+        Borraremos tu Riot ID y tu rango y se cerrarán tus grupos LFG abiertos. Tu perfil, tu karma y tus mensajes se
+        quedan. Para seguir usando PremadeGG tendrás que escribir un Riot ID.
       </p>
       @if (unlinkError) {
       <p class="c-modal__error" role="alert">{{ unlinkError }}</p>
@@ -203,9 +197,9 @@
         <button class="c-btn c-btn--ghost" type="button" [disabled]="unlinking" (click)="closeUnlinkModal()">Cancelar</button>
         <button class="c-btn c-btn--primary" type="button" [disabled]="unlinking" (click)="unlinkRiot()">
           @if (unlinking) {
-          <span class="c-modal__spinner" aria-hidden="true"></span> Desvinculando...
+          <span class="c-modal__spinner" aria-hidden="true"></span> Quitando...
           } @else {
-          Desvincular
+          Quitar
           }
         </button>
       </footer>
@@ -234,7 +228,7 @@
       <label class="c-modal__field">
         <span class="c-modal__label">
           @if (riotId) {
-          <span>Escribe tu Riot ID (<span class="c-account__literal">{{ riotId }}</span>) o {{ confirmWord }}</span>
+          <span>Escribe tu nombre de juego (<span class="c-account__literal">{{ riotId }}</span>) o {{ confirmWord }}</span>
           } @else {
           Escribe {{ confirmWord }}
           }

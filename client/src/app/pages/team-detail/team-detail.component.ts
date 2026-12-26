@@ -7,6 +7,7 @@ import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { Team, STAFF_ROLE_LABELS } from '../../models/team.model';
 import { RankBadgeComponent } from '../../shared/rank-badge/rank-badge.component';
+import { CopyRiotIdComponent } from '../../shared/copy-riot-id/copy-riot-id.component';
 import { DialogDirective } from '../../shared/dialog/dialog.directive';
 import { LabelPipe } from '../../shared/pipes/label.pipe';
 
@@ -14,12 +15,14 @@ import { ReportButtonComponent } from '../../shared/report-button/report-button.
 @Component({
   selector: 'app-team-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RankBadgeComponent, DialogDirective, LabelPipe, ReportButtonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, RankBadgeComponent, CopyRiotIdComponent, DialogDirective, LabelPipe, ReportButtonComponent],
   templateUrl: './team-detail.component.html',
   styleUrl: './team-detail.component.scss',
 })
 export class TeamDetailComponent implements OnInit {
   team: Team | null = null;
+  /** "Nombre#TAG" de los jugadores, por id de usuario (vacío si no se es jugador del equipo) */
+  riotIds: Record<string, string> = {};
   loading = true;
   errorMessage = '';
   actionMessage = '';
@@ -92,6 +95,7 @@ export class TeamDetailComponent implements OnInit {
     this.api.getTeamById(id).subscribe({
       next: (team) => {
         this.team = team;
+        this.loadRiotIds(team.players.map((p) => p.user._id));
         this.title.setTitle(`${team.name} · Equipos · PremadeGG`);
         this.loading = false;
         this.cdr.markForCheck();
@@ -101,6 +105,21 @@ export class TeamDetailComponent implements OnInit {
         this.errorMessage = 'No se pudo cargar el equipo';
         this.cdr.markForCheck();
       },
+    });
+  }
+
+  /** Riot ID enteros de los compañeros: el servidor solo los da a quien ya está dentro */
+  private loadRiotIds(userIds: string[]): void {
+    this.riotIds = {};
+    const me = this.auth.currentUser()?._id;
+    if (!me || !userIds.includes(me)) return;
+    this.api.getRiotIds(userIds).subscribe({
+      next: (ids) => {
+        this.riotIds = ids;
+        this.cdr.markForCheck();
+      },
+      // Sin los tags la lista se ve igual, solo con los nombres
+      error: () => undefined,
     });
   }
 

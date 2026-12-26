@@ -11,9 +11,9 @@ Documento interno. Vuelta al [[INDICE]]. Relacionado: [[REGISTRO-ACTIVIDADES]] (
 
 Cualquier incidente que haga que datos personales se **pierdan, se destruyan, se cambien, se divulguen o los vea alguien que no debe**, por accidente o a propósito (art. 4.12 RGPD). Ejemplos para PremadeGG:
 
-- Se filtra un secreto: `SUPABASE_SERVICE_ROLE_KEY` (da acceso a toda la base), `RIOT_API_KEY`, `HENRIK_API_KEY` o `RATE_LIMIT_SECRET`. Por ejemplo, se sube al repositorio, que es público.
+- Se filtra un secreto: `SUPABASE_SERVICE_ROLE_KEY` (da acceso a toda la base). Por ejemplo, se sube al repositorio, que es público.
 - Alguien entra en las cuentas de Supabase, Vercel, GitHub o el Gmail de contacto.
-- Un fallo de RLS o de una función deja leer datos privados: emails, mensajes, denuncias, PUUID.
+- Un fallo de RLS o de una función deja leer datos privados: emails, mensajes, denuncias, tags de Riot ID.
 - Se borran datos por error sin forma de recuperarlos (brecha de disponibilidad). El plan gratuito de Supabase no tiene copias de seguridad y no se guardan volcados propios, así que este riesgo se acepta a cambio de no conservar datos borrados. Si se perdieran datos, se evalúa y se anota como cualquier otra brecha.
 - Se envía un email con datos de un usuario a quien no es.
 - Un proveedor (Supabase, Vercel, Google) comunica una brecha propia que afecta a nuestros datos.
@@ -35,15 +35,12 @@ Según lo que haya pasado:
 
 - **Secreto filtrado:** cambiarlo ya.
   - `SUPABASE_SERVICE_ROLE_KEY` y claves de API de Supabase: rotarlas en el panel (Project Settings → API Keys) y volver a desplegar las Edge Functions. La web usa la clave publicable, que habrá que cambiar en el entorno de Vercel si también se rota.
-  - `RIOT_API_KEY`: regenerarla en el Riot Developer Portal y actualizar el secreto (`npx supabase secrets set RIOT_API_KEY=...`).
-  - `HENRIK_API_KEY`: regenerarla en HenrikDev y actualizar el secreto.
-  - `RATE_LIMIT_SECRET`: cambiarlo con `supabase secrets set`. Solo afecta a los contadores de 2 días.
   - Si el secreto llegó al repositorio, quitarlo no basta: el historial de Git es público y puede estar copiado. Lo que vale es rotarlo.
 - **Cuenta de administración comprometida** (Supabase, Vercel, GitHub, Gmail o la cuenta del Riot Developer Portal): cambiar la contraseña, cerrar las sesiones abiertas, revisar la verificación en dos pasos y revocar los tokens de acceso (Supabase Access Tokens, tokens de Vercel y GitHub) y, si es la del portal de Riot, regenerar la clave de la API.
 - **Si el comprometido es el Gmail de contacto:** recuperar la cuenta antes de nada y avisar a los afectados y a la AEPD desde otro correo propio, indicando que el buzón habitual estuvo comprometido. Si el comprometido es Supabase Auth, los emails siguen en Supabase: recuperar el acceso al panel (o pedir ayuda al soporte de Supabase) y sacarlos de Authentication → Users. Si no se puede, aviso público en la web.
 - **Fallo de RLS o de una función:** quitar el permiso o la función que falla (una migración que revoque el `grant`, o `supabase functions delete <nombre>`) aunque se rompa una parte de la web. Arreglarlo bien después.
 - **Sesiones de usuarios en riesgo:** se pueden cerrar todas desde la base de datos (`delete from auth.sessions;`) y obligar a cambiar contraseñas desde Authentication → Users. Los tokens de acceso ya emitidos siguen valiendo hasta que caducan (1 hora por defecto); para cortarlos al momento hay que rotar las claves de firma de JWT en el panel.
-- **Clave del HMAC del PUUID** (`app_secrets.puuid_hash_key`): si se filtra, quien tenga un PUUID podría comprobar si hay historial guardado. Cambiarla invalida los hashes de los últimos 90 días (`riot_account_history` y `riot_identity_hashes`): se pierde la protección contra la evasión del karma de esas cuentas, que es el mal menor.
+- **Clave del HMAC del email** (`app_secrets.puuid_hash_key`; el nombre es de cuando se usaba con el PUUID): si se filtra junto con la tabla, quien tenga un email podría comprobar si hay historial guardado. Cambiarla invalida las huellas de los últimos 90 días (`deleted_account_history`): se pierde la protección contra la evasión del karma de esas cuentas, que es el mal menor.
 
 ### 2. Guardar las pruebas
 
@@ -85,7 +82,7 @@ No hace falta avisar uno a uno (art. 34.3) si los datos afectados son ininteligi
 
 ### 6. Avisar a otros
 
-- **Riot Games:** si afecta a datos de Riot (PUUID, Riot ID) o a la clave de la API. [PENDIENTE: comprobar en los términos de la API de Riot si hay obligación y plazo de avisarles.]
+- **Riot Games:** si afecta a Riot ID de jugadores o, cuando la haya, a la clave de la API. [PENDIENTE: comprobar en los términos de la API de Riot si hay obligación y plazo de avisarles.]
 - **El proveedor afectado** (Supabase, Vercel, Google), si el fallo es suyo o hace falta su ayuda. Si la brecha es de un encargado, él debe avisarnos sin dilación (art. 33.2) y nuestras 72 horas empiezan cuando nos llega su aviso.
 - **Policía** si hay un delito (acceso no autorizado, extorsión).
 

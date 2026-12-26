@@ -1,6 +1,6 @@
 ---
 tags: [premadegg, privacidad, rgpd]
-actualizado: 2026-11-13
+actualizado: 2026-12-26
 ---
 
 # Registro de actividades de tratamiento (art. 30 RGPD)
@@ -35,8 +35,6 @@ Cada actividad cita estos destinatarios por su letra. "Transferencia" significa 
 
 | | Destinatario | Qué recibe | País | Garantía |
 |---|---|---|---|---|
-| R | Riot Games, Inc. | El Riot ID, para comprobar que la cuenta existe (`account-v1`, región `europe`) | EE. UU. (empresa); servidor regional europeo | [PENDIENTE: comprobar si Riot Games está en el Marco de Privacidad. Si no, la transferencia la pide el propio usuario al vincular (art. 49.1.b).] |
-| H | HenrikDev API (no oficial) | Riot ID y región (rango, nivel, tarjeta); PUUID durante la verificación | Desconocido | Sin DPA ni garantía conocida. [PENDIENTE: averiguar dónde está alojada. Si es fuera del EEE y no hay garantía, decidir entre basarlo en el art. 49.1.b (necesaria para lo que pide el usuario) y reflejarlo en la política, o dejar de usarla cuando haya clave de producción.] |
 | I | valorant-api.com y sitios donde están las fotos y logos que enlazan los usuarios | La IP del navegador al cargar las imágenes | Varios | Ninguna; lo avisa la política (apartado 8). |
 | P | El público | Lo que es visible en la web sin cuenta (perfiles, valoraciones, grupos, equipos) | Mundial | No aplica: el usuario lo publica sabiendo que es público (aviso en el onboarding). |
 
@@ -54,27 +52,27 @@ Cada actividad cita estos destinatarios por su letra. "Transferencia" significa 
 - **Plazo:** hasta que el usuario borra la cuenta (Ajustes de cuenta → Borrar cuenta, Edge Function `delete-account`).
 - **Tablas:** `auth.users`, `profiles`, bucket de Storage de avatares.
 
-### 2. Vinculación y verificación del Riot ID
+### 2. Riot ID y rango declarados
 
-- **Finalidad:** comprobar que el Riot ID existe, mostrar el rango, nivel y tarjeta, verificar que el Riot ID es de quien lo vincula y evitar suplantaciones.
-- **Base legal:** ejecución del contrato (art. 6.1.b). Quitar un Riot ID sin verificar a otra cuenta que demuestra que es suyo: interés legítimo en evitar la suplantación (art. 6.1.f).
-- **Interesados:** usuarios que vinculan un Riot ID y, si alguien vincula un Riot ID ajeno, el jugador dueño de ese Riot ID aunque no tenga cuenta.
-- **Datos:** Riot ID, PUUID (tabla privada), rango, nivel, tarjeta, fecha de verificación; durante el reto, la tarjeta de las últimas partidas y cuándo empezaron.
-- **Destinatarios y transferencias:** S, R, H y P (rango, nivel, tarjeta y Riot ID son públicos; el PUUID no).
-- **Plazo:** hasta que se desvincula el Riot ID o se borra la cuenta. El reto, 2 días como máximo.
-- **Tablas:** `profiles`, `riot_identities`, `riot_challenges`.
+- **Finalidad:** mostrar el nombre de juego, la región y el rango en el perfil, y dar el Riot ID entero a los compañeros de grupo o equipo para que puedan agregarse en el juego. Desde la migración `20261226000001_riot_id_declarado.sql` no se comprueba nada con Riot ni con HenrikDev.
+- **Base legal:** ejecución del contrato (art. 6.1.b).
+- **Interesados:** usuarios y, si alguien escribe un Riot ID ajeno, el jugador dueño de ese Riot ID aunque no tenga cuenta.
+- **Datos:** nombre de juego, región y rango (públicos); tag del Riot ID (privado: solo lo ven los jugadores aceptados en el mismo grupo o equipo, sin bloqueo de por medio).
+- **Destinatarios y transferencias:** S y P (el tag no es público).
+- **Plazo:** hasta que el usuario quita su Riot ID o borra la cuenta.
+- **Tablas:** `profiles`, `riot_identities` (tag, privada).
 - **Solicitudes de Riot:** [[PROCEDIMIENTO-BORRADO-RIOT]].
 
 ### 3. Valoraciones, karma y conservación contra la evasión
 
 - **Finalidad:** calcular la reputación, decidir quién puede valorar a quién y aplicar los requisitos de karma (no crear grupos con karma ajustado menor de 3; karma mínimo para unirse a un grupo). Conservar el karma y la suspensión de una cuenta borrada para que no se puedan limpiar.
 - **Base legal:** ejecución del contrato para mostrar las valoraciones; interés legítimo (art. 6.1.f) en un sistema de reputación fiable y en prevenir el acoso y el fraude para el resto. [PENDIENTE: ponderación del interés legítimo por escrito (BACKLOG).]
-- **Decisiones automatizadas (art. 22):** las dos basadas en el karma, más quitar un Riot ID sin verificar y heredar el karma de una cuenta borrada. Efectos limitados al servicio. Revisión humana a petición por email.
+- **Decisiones automatizadas (art. 22):** las dos basadas en el karma, más heredar el karma y la suspensión de una cuenta borrada con el mismo email. Efectos limitados al servicio. Revisión humana a petición por email.
 - **Interesados:** usuarios que valoran y que reciben valoraciones.
-- **Datos:** valoración de 1 a 5, comentario, autor, destinatario, fecha; con quién coincidió cada usuario y cuándo; tras borrar una cuenta, suma y número de valoraciones, fin de la suspensión y un HMAC del PUUID.
-- **Destinatarios y transferencias:** S y P (las valoraciones recibidas son públicas, con el Riot ID de quien las escribe; el historial de cuentas borradas y los hashes no).
-- **Plazo:** las valoraciones, hasta que se borra la cuenta de quien las escribió o las recibió. Registro de coincidencias, 12 meses desde la última. Historial de cuenta borrada y hashes de Riot ID anteriores, 90 días.
-- **Tablas:** `reputations`, `played_pairs`, `riot_account_history`, `riot_identity_hashes`.
+- **Datos:** valoración de 1 a 5, comentario, autor, destinatario, fecha; con quién coincidió cada usuario y cuándo; tras borrar una cuenta, suma y número de valoraciones, fin de la suspensión y un HMAC del email confirmado.
+- **Destinatarios y transferencias:** S y P (las valoraciones recibidas son públicas, con el nombre de juego de quien las escribe; el historial de cuentas borradas no).
+- **Plazo:** las valoraciones, hasta que se borra la cuenta de quien las escribió o las recibió. Registro de coincidencias, 12 meses desde la última. Historial de cuenta borrada, 90 días.
+- **Tablas:** `reputations`, `played_pairs`, `deleted_account_history`.
 
 ### 4. Grupos, equipos, mensajes y notificaciones
 
@@ -100,8 +98,8 @@ Cada actividad cita estos destinatarios por su letra. "Transferencia" significa 
 
 - **Finalidad:** limitar la frecuencia de las acciones, detectar abusos y mantener los registros técnicos.
 - **Base legal:** interés legítimo en la seguridad de la plataforma (art. 6.1.f).
-- **Interesados:** usuarios y visitantes sin cuenta.
-- **Datos:** contadores por usuario o por un código derivado de la IP que cambia cada día (`RATE_LIMIT_SECRET`); registros de peticiones de Supabase y Vercel (IP, fecha, ruta).
+- **Interesados:** usuarios y visitantes sin cuenta (estos, solo en los registros técnicos).
+- **Datos:** contadores por usuario; registros de peticiones de Supabase y Vercel (IP, fecha, ruta).
 - **Destinatarios y transferencias:** S y V.
 - **Plazo:** contadores, 2 días; registros técnicos, los plazos de cada proveedor (el plan gratuito de Supabase los guarda poco tiempo) [PENDIENTE: anotar los plazos exactos de Supabase y Vercel].
 - **Tablas:** `rate_counters`.
@@ -118,9 +116,9 @@ Cada actividad cita estos destinatarios por su letra. "Transferencia" significa 
 
 ### 8. Contacto y ejercicio de derechos
 
-- **Finalidad:** responder a usuarios, a personas sin cuenta (por ejemplo, alguien cuyo Riot ID vinculó otra persona), a peticiones de derechos y a Riot.
+- **Finalidad:** responder a usuarios, a personas sin cuenta (por ejemplo, alguien cuyo Riot ID escribió otra persona), a peticiones de derechos y a Riot.
 - **Base legal:** obligación legal (arts. 12 a 22 RGPD) y, para el resto de consultas, interés legítimo en atenderlas.
-- **Interesados:** usuarios, personas sin cuenta que escriben (por ejemplo, el dueño de un Riot ID vinculado por otro) y el personal de Riot que envía solicitudes.
+- **Interesados:** usuarios, personas sin cuenta que escriben (por ejemplo, el dueño de un Riot ID que escribió otro) y el personal de Riot que envía solicitudes.
 - **Datos:** email, nombre si lo da, contenido del mensaje, Riot ID si lo menciona.
 - **Destinatarios y transferencias:** G (EE. UU.). La política de privacidad lo recoge desde el 2026-11-13.
 - **Plazo:** hasta resolver la petición y, después, como máximo 3 años (lo dice la política). Borrar del buzón el correo más antiguo una vez al año.
@@ -128,12 +126,12 @@ Cada actividad cita estos destinatarios por su letra. "Transferencia" significa 
 
 ## Medidas de seguridad (art. 32)
 
-- **Acceso a datos:** Row Level Security en todas las tablas. Las tablas privadas (PUUID, hashes, denuncias, suspensiones, retos, `app_secrets`) no se leen desde la API pública. Las escrituras sensibles pasan por funciones del servidor que comprueban la sesión y las reglas.
-- **Secretos:** `SUPABASE_SERVICE_ROLE_KEY`, `RIOT_API_KEY`, `HENRIK_API_KEY` y `RATE_LIMIT_SECRET` solo como secretos de las Edge Functions; la clave del HMAC del PUUID (`app_secrets.puuid_hash_key`) se genera dentro de la base de datos. Nada de esto está en el repositorio, que es público.
+- **Acceso a datos:** Row Level Security en todas las tablas. Las tablas privadas (tag del Riot ID, historial de cuentas borradas, denuncias, suspensiones, `app_secrets`) no se leen desde la API pública. Las escrituras sensibles pasan por funciones del servidor que comprueban la sesión y las reglas.
+- **Secretos:** `SUPABASE_SERVICE_ROLE_KEY` solo como secreto de las Edge Functions; la clave del HMAC del email (`app_secrets.puuid_hash_key`) se genera dentro de la base de datos. Nada de esto está en el repositorio, que es público.
 - **Transporte y navegador:** HTTPS; HSTS lo aplica Vercel en su dominio; cabeceras CSP, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` y `X-Content-Type-Options` (`client/vercel.json`); CORS limitado a los orígenes permitidos (`ALLOWED_ORIGINS`).
 - **Abuso:** límites de frecuencia en las escrituras y en las Edge Functions; filtro de palabras.
-- **Seudonimización:** HMAC con clave secreta para los PUUID que se guardan tras desvincular o borrar.
-- **Minimización:** no se guarda el historial de partidas; la IP solo como código diario no reversible en los contadores.
+- **Seudonimización:** HMAC con clave secreta para el email que se reconoce tras borrar la cuenta.
+- **Minimización:** no se pide nada a Riot; el tag del Riot ID no es público; no se guardan IP propias.
 - **Copias de seguridad:** el plan gratuito de Supabase no tiene copias automáticas; no se guardan volcados propios de producción.
 - **Cuentas de administración:** Supabase, Vercel, GitHub y Gmail. [PENDIENTE: confirmar que las cuatro tienen verificación en dos pasos.]
 - **Brechas:** [[PROCEDIMIENTO-BRECHAS]].

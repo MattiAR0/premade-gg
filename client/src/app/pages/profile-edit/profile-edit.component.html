@@ -44,9 +44,11 @@
               Subir imagen
               <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
             </label>
-            <button class="c-btn c-btn--ghost c-btn--sm" type="button" (click)="useRiotCard()">
-              Usar card de Valorant
+            @if (currentPreview) {
+            <button class="c-btn c-btn--ghost c-btn--sm" type="button" (click)="removeImage(); avatarSearch.focus()">
+              Quitar foto
             </button>
+            }
           </div>
           <p class="c-settings__hint">JPG, PNG o WebP. Máximo 2MB.</p>
         </div>
@@ -66,7 +68,7 @@
           </div>
           <label class="c-settings__agent-search">
             <span class="u-sr-only">Buscar agente</span>
-            <input class="c-settings__input" type="search" [(ngModel)]="avatarQuery" name="avatarQuery"
+            <input #avatarSearch class="c-settings__input" type="search" [(ngModel)]="avatarQuery" name="avatarQuery"
               placeholder="Buscar agente..." autocomplete="off" />
           </label>
         </div>
@@ -145,6 +147,15 @@
         }
       </div>
       <div class="c-settings__row">
+        <label class="c-settings__field">
+          <span class="c-settings__label">Rango actual</span>
+          <select class="c-settings__select" [(ngModel)]="rank" name="rank" aria-describedby="rank-hint">
+            @for (r of ranks; track r) {
+            <option [value]="r">{{ r | label: 'rank' }}</option>
+            }
+          </select>
+          <span class="c-settings__hint" id="rank-hint">Lo pones tú: actualízalo cuando subas o bajes.</span>
+        </label>
         <label class="c-settings__field">
           <span class="c-settings__label">Horario de juego</span>
           <select class="c-settings__select" [(ngModel)]="schedule" name="schedule">

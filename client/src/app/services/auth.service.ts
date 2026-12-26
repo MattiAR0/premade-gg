@@ -3,7 +3,6 @@ import { Observable, defer, firstValueFrom, switchMap, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import type { AuthError, Session } from '@supabase/supabase-js';
 import { User } from '../models/user.model';
-import { RiotChallenge, RiotChallengeResult } from '../models/riot.model';
 import { LoginRequest, RegisterRequest, AuthResponse, OnboardingRequest, AccountInfo } from '../models/auth.model';
 import { ApiError, invokeFunction, rpc, supabase } from './supabase.client';
 import { translateDbError } from './db-errors';
@@ -57,7 +56,7 @@ export class AuthService {
   /** Computed: ¿está autenticado? */
   readonly isAuthenticated = computed(() => this.currentUserSignal() !== null);
 
-  /** Computed: ¿ha vinculado ya su Riot ID? (los usuarios de Google/Discord empiezan sin él) */
+  /** Computed: ¿ha escrito ya su Riot ID? (los usuarios de Google/Discord empiezan sin él) */
   readonly isOnboarded = computed(() => this.currentUserSignal()?.onboarded === true);
 
   /** Promesa que se resuelve cuando la restauración de sesión termina */
@@ -97,7 +96,6 @@ export class AuthService {
       this.sessionSignal.set(data.session);
       if (data.session) {
         await this.loadProfile();
-        this.refreshRiotData();
       }
     } catch {
       // Error de red: la app arranca sin sesión
@@ -118,23 +116,9 @@ export class AuthService {
     }
   }
 
-  /** Actualiza rango/card desde Riot en segundo plano (la función respeta un cooldown de 1 h) */
-  private refreshRiotData(): void {
-    if (!this.currentUserSignal()?.onboarded) return;
-    invokeFunction<{ updated: boolean; user: User }>('riot-refresh', {}).subscribe({
-      next: (res) => {
-        // Se fusiona: riot-refresh no trae lo que solo da get_me (termsVersion, isModerator, suspendedUntil)
-        if (res.updated) this.currentUserSignal.update((u) => (u ? { ...u, ...res.user } : res.user));
-      },
-      error: () => {
-        // No bloquear la app si la API externa falla
-      },
-    });
-  }
-
   /**
-   * Registro con email. Guarda los datos de Riot en los metadatos del usuario y, si
-   * hay sesión inmediata (confirmación de email desactivada), vincula la cuenta de Riot.
+   * Registro con email. Guarda los datos de juego en los metadatos del usuario y, si
+   * hay sesión inmediata (confirmación de email desactivada), completa el perfil.
    * Si el proyecto exige confirmar el email, devuelve `emailConfirmationRequired`.
    */
   register(data: RegisterRequest): Observable<AuthResponse> {
@@ -143,7 +127,7 @@ export class AuthService {
         email: data.email,
         password: data.password,
         options: {
-          data: { riotId: data.riotId, region: data.region, role: data.role, schedule: data.schedule },
+          data: { riotId: data.riotId, region: data.region, rank: data.rank, role: data.role, schedule: data.schedule },
           emailRedirectTo: `${window.location.origin}/onboarding`,
         },
       });
@@ -171,7 +155,6 @@ export class AuthService {
       if (error) throw toAuthError(error);
       this.sessionSignal.set(res.session);
       const user = await this.loadProfile();
-      this.refreshRiotData();
       return { token: res.session.access_token, user };
     });
   }
@@ -185,38 +168,26 @@ export class AuthService {
     if (error) throw toAuthError(error);
   }
 
-  /** Vincula el Riot ID (onboarding). Lo hace la Edge Function riot-link. */
+  /** Guarda el Riot ID y el rango que declara el usuario (registro y onboarding). Nadie los comprueba. */
   completeOnboarding(data: OnboardingRequest): Observable<User> {
-    return invokeFunction<User>('riot-link', {
-      riotId: data.riotId,
-      region: data.region,
-      role: data.role,
-      schedule: data.schedule,
-      acceptTerms: data.acceptTerms,
-    }).pipe(tap((user) => this.currentUserSignal.set(user)));
-  }
-
-  // ── Verificación del Riot ID con la tarjeta de jugador (Edge Function riot-verify) ──
-
-  /** Reto en curso, para retomarlo después de jugar la partida */
-  getRiotChallenge(): Observable<{ challenge: RiotChallenge | null }> {
-    return invokeFunction<{ challenge: RiotChallenge | null }>('riot-verify', { action: 'status' });
-  }
-
-  /** Empieza un reto. Sin onboarding hay que decir qué Riot ID y región (recuperar un Riot ID). */
-  startRiotChallenge(riotId?: string, region?: string): Observable<{ challenge: RiotChallenge }> {
-    return invokeFunction<{ challenge: RiotChallenge }>('riot-verify', { action: 'start', riotId, region });
-  }
-
-  /** Comprueba el reto; si es el Riot ID propio y se supera, el perfil queda verificado. */
-  checkRiotChallenge(): Observable<{ result: RiotChallengeResult; challenge: RiotChallenge; user?: User }> {
-    return invokeFunction<{ result: RiotChallengeResult; challenge: RiotChallenge; user?: User }>('riot-verify', {
-      action: 'check',
+    return rpc<User>('declare_riot_account', {
+      p_riot_id: data.riotId,
+      p_region: data.region,
+      p_rank: data.rank,
+      p_role: data.role,
+      p_schedule: data.schedule,
+      p_accept_terms: data.acceptTerms,
     }).pipe(
-      tap((res) => {
-        if (res.user) this.currentUserSignal.update((u) => (u ? { ...u, ...res.user } : res.user!));
+      tap((user) => {
+        this.currentUserSignal.set(user);
+        void this.clearPendingOnboardingData();
       }),
     );
+  }
+
+  /** Quita de los metadatos de la cuenta la copia del Riot ID: ya está (o ya no está) en el perfil. */
+  private async clearPendingOnboardingData(): Promise<void> {
+    await supabase.auth.updateUser({ data: { riotId: null, region: null, rank: null, role: null, schedule: null } });
   }
 
   /** Acepta la versión vigente de los términos (cuentas creadas antes de que existieran) */
@@ -226,11 +197,13 @@ export class AuthService {
     );
   }
 
-  /** Datos de Riot que el usuario dejó en el registro (para rellenar el onboarding). */
+  /** Datos de juego que el usuario dejó en el registro (para rellenar el onboarding). */
   async getPendingOnboardingData(): Promise<Partial<OnboardingRequest>> {
     const { data } = await supabase.auth.getUser();
     const meta = data.user?.user_metadata ?? {};
-    return { riotId: meta['riotId'], region: meta['region'], role: meta['role'], schedule: meta['schedule'] };
+    return {
+      riotId: meta['riotId'], region: meta['region'], rank: meta['rank'], role: meta['role'], schedule: meta['schedule'],
+    };
   }
 
   /** Cierra la sesión. */
@@ -317,17 +290,22 @@ export class AuthService {
   }
 
   /**
-   * Borra la cuenta y todos sus datos (Edge Function delete-account) y cierra la sesión.
-   * `confirmation` es el Riot ID o "BORRAR", igual que pide el modal.
-   */
-  /**
-   * Desvincula el Riot ID sin borrar la cuenta (RPC unlink_my_riot_account): se borran el
-   * Riot ID y los datos de Riot y la cuenta vuelve al onboarding.
+   * Borra el Riot ID y el rango sin borrar la cuenta (RPC unlink_my_riot_account): la cuenta
+   * vuelve al onboarding.
    */
   unlinkRiotAccount(): Observable<User | null> {
-    return rpc<{ message: string }>('unlink_my_riot_account').pipe(switchMap(() => defer(() => this.loadProfile())));
+    return rpc<{ message: string }>('unlink_my_riot_account').pipe(
+      switchMap(async () => {
+        await this.clearPendingOnboardingData();
+        return this.loadProfile();
+      }),
+    );
   }
 
+  /**
+   * Borra la cuenta y todos sus datos (Edge Function delete-account) y cierra la sesión.
+   * `confirmation` es el nombre de juego o "BORRAR", igual que pide el modal.
+   */
   deleteAccount(confirmation: string): Observable<{ message: string }> {
     return invokeFunction<{ message: string }>('delete-account', { confirmation }).pipe(
       switchMap(async (res) => {

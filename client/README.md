@@ -70,8 +70,8 @@ src/scss/
 | `profile` | `/profile/:id` | Perfil público con reviews y karma |
 | `profile-edit` | `/settings/profile` | Edición de perfil con feedback visual |
 | `login` | `/login` | Inicio de sesión (email, Google o Discord) |
-| `register` | `/register` | Registro con validación de Riot ID |
-| `onboarding` | `/onboarding` | Vincular la cuenta de Riot tras el primer inicio de sesión |
+| `register` | `/register` | Registro con Riot ID y rango declarados |
+| `onboarding` | `/onboarding` | Escribir el Riot ID y el rango tras el primer inicio de sesión |
 | `forgot-password` | `/forgot-password` | Solicitar restablecimiento |
 | `reset-password` | `/reset-password` | Restablecer contraseña |
 | `messages` | `/messages`, `/messages/:id` | Chat con DMs y grupos |

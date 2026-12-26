@@ -23,6 +23,8 @@ import { ReportButtonComponent } from '../../shared/report-button/report-button.
 })
 export class LfgDetailComponent implements OnInit {
   post: LfgPost | null = null;
+  /** "Nombre#TAG" de los miembros, por id de usuario (vacío si no se es miembro) */
+  riotIds: Record<string, string> = {};
   loading = true;
   errorMessage = '';
   actionMessage = '';
@@ -163,6 +165,7 @@ export class LfgDetailComponent implements OnInit {
     this.api.getLfgPostById(id).subscribe({
       next: (post) => {
         this.post = post;
+        this.loadRiotIds(this.acceptedMembers.map((m) => m.user._id));
         this.title.setTitle(`${post.title} · PremadeGG`);
         this.loading = false;
         this.cdr.markForCheck();
@@ -173,6 +176,21 @@ export class LfgDetailComponent implements OnInit {
         this.errorMessage = 'No se pudo cargar el grupo';
         this.cdr.markForCheck();
       },
+    });
+  }
+
+  /** Riot ID enteros de los compañeros: el servidor solo los da a quien ya está dentro */
+  private loadRiotIds(userIds: string[]): void {
+    this.riotIds = {};
+    const me = this.auth.currentUser()?._id;
+    if (!me || !userIds.includes(me)) return;
+    this.api.getRiotIds(userIds).subscribe({
+      next: (ids) => {
+        this.riotIds = ids;
+        this.cdr.markForCheck();
+      },
+      // Sin los tags la lista se ve igual, solo con los nombres
+      error: () => undefined,
     });
   }
 

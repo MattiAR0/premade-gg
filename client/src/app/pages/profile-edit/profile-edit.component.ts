@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { AgentIconsService, AgentInfo } from '../../services/agent-icons.service';
 import {
-  User, VALORANT_ROLES, rolesOf,
+  User, VALORANT_RANKS, VALORANT_ROLES, rolesOf,
   DAYS_OF_WEEK, DAYS_LABELS, DAY_SLOTS, DAY_SLOT_LABELS, DaySlot, Availability, normalizeAvailability,
 } from '../../models/user.model';
 import { LabelPipe } from '../../shared/pipes/label.pipe';
@@ -23,9 +23,10 @@ export class ProfileEditComponent implements OnInit {
   bio = '';
   /** Error de la biografía (palabras malsonantes), se muestra junto al campo */
   bioError = '';
-  profileImageType: 'upload' | 'avatar' | 'riot_card' = 'riot_card';
+  profileImageType: User['profileImageType'] = 'avatar';
   profileImage: string | null = null;
   favoriteAgents: string[] = [];
+  rank = '';
   roles: string[] = [];
   rolesError = '';
   schedule = '';
@@ -45,6 +46,7 @@ export class ProfileEditComponent implements OnInit {
   previewUrl: string | null = null;
 
   // Constants
+  readonly ranks = VALORANT_RANKS;
   readonly roleOptions = VALORANT_ROLES;
   readonly daysOfWeek = DAYS_OF_WEEK;
   readonly daysLabels = DAYS_LABELS;
@@ -95,9 +97,10 @@ export class ProfileEditComponent implements OnInit {
 
   private loadFromUser(user: User): void {
     this.bio = user.bio || '';
-    this.profileImageType = user.profileImageType || 'riot_card';
+    this.profileImageType = user.profileImageType || 'avatar';
     this.profileImage = user.profileImage;
     this.favoriteAgents = [...(user.favoriteAgents || [])];
+    this.rank = user.rank || '';
     this.roles = [...rolesOf(user)];
     this.schedule = user.schedule || '';
     this.socialLinks = {
@@ -171,11 +174,12 @@ export class ProfileEditComponent implements OnInit {
     this.previewUrl = url;
   }
 
-  /** Usar la card de Valorant */
-  useRiotCard(): void {
-    this.profileImageType = 'riot_card';
+  /** Sin foto: se muestra la inicial del nombre */
+  removeImage(): void {
+    this.profileImageType = 'avatar';
     this.profileImage = null;
-    this.previewUrl = this.authService.currentUser()?.cardImage || null;
+    this.previewUrl = null;
+    this.selectedFile = null;
   }
 
   /** Manejar selección de archivo */
@@ -203,11 +207,7 @@ export class ProfileEditComponent implements OnInit {
 
   /** Obtener la URL de preview actual */
   get currentPreview(): string | null {
-    if (this.previewUrl) return this.previewUrl;
-    if (this.profileImageType === 'riot_card') {
-      return this.authService.currentUser()?.cardImage || null;
-    }
-    return this.profileImage;
+    return this.previewUrl || this.profileImage;
   }
 
   /** Guardar perfil */
@@ -223,6 +223,7 @@ export class ProfileEditComponent implements OnInit {
         profileImageType: this.profileImageType,
         profileImage: imageUrl || this.profileImage,
         favoriteAgents: this.favoriteAgents,
+        rank: this.rank,
         roles: this.roles,
         schedule: this.schedule,
         socialLinks: this.socialLinks,

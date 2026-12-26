@@ -5,7 +5,7 @@ import { AuthService } from '../services/auth.service';
 /**
  * Guard funcional que espera a que la sesión se restaure
  * antes de decidir si el usuario está autenticado.
- * Si aún no ha vinculado su Riot ID, lo manda a /onboarding.
+ * Si aún no ha escrito su Riot ID, lo manda a /onboarding.
  */
 export const authGuard: CanActivateFn = async (_route, state) => {
   const authService = inject(AuthService);

@@ -5,10 +5,9 @@ import { User } from '../models/user.model';
 import { Reputation, ReviewEligibility } from '../models/reputation.model';
 import { LfgPost } from '../models/lfg-post.model';
 import { Team } from '../models/team.model';
-import { RiotAccountValidation, RiotRankData } from '../models/riot.model';
 import { AppNotification } from '../models/notification.model';
 import { ModerationDecision, MyModerationDecision, Report, ReportReason, ReportTarget } from '../models/report.model';
-import { invokeFunction, rpc } from './supabase.client';
+import { rpc } from './supabase.client';
 
 /** Respuesta paginada genérica (cursor-based) */
 export interface PaginatedResponse<T> {
@@ -70,15 +69,13 @@ export class ApiService {
     }
   }
 
-  // ── Riot API (Edge Functions) ───────────────────────
-  validateRiotId(gameName: string, tagLine: string): Observable<RiotAccountValidation> {
-    return invokeFunction<RiotAccountValidation>('riot-validate', { gameName, tagLine });
-  }
-
-  getRiotRank(region: string, gameName: string, tagLine: string): Observable<RiotRankData> {
-    return invokeFunction<{ rank: RiotRankData }>('riot-validate', { gameName, tagLine, region }).pipe(
-      map((res) => res.rank),
-    );
+  // ── Riot ID ─────────────────────────────────────────
+  /**
+   * Riot ID enteros ("Nombre#TAG") que el usuario actual puede ver, por id de usuario: el suyo y
+   * los de los jugadores con los que comparte grupo o equipo. Los demás no vienen.
+   */
+  getRiotIds(userIds: string[]): Observable<Record<string, string>> {
+    return rpc<Record<string, string>>('get_riot_ids', { p_users: userIds });
   }
 
   // ── Users ───────────────────────────────────────────

@@ -41,7 +41,7 @@ export class LoginComponent {
 
     this.authService.login({ email: this.email, password: this.password }).subscribe({
       next: (res) => {
-        // Cuenta sin Riot ID vinculado (p. ej. registro a medias) → onboarding
+        // Cuenta sin Riot ID (p. ej. registro a medias) → onboarding
         if (res.user && !res.user.onboarded) {
           this.router.navigate(['/onboarding'], { queryParams: { returnUrl: this.returnUrl } });
           return;

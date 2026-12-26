@@ -1,23 +1,15 @@
 <main class="l-container l-section c-auth-page">
   <div class="c-auth-card">
     <header class="c-auth-card__header">
-      <h1 class="c-auth-card__title">Vincula tu cuenta de Valorant</h1>
-      <p class="c-auth-card__subtitle">
-        Un último paso: comprobamos tu Riot ID para mostrar tu rango en tu perfil. Al vincularlo, tu Riot ID, rango, nivel, tarjeta y karma serán visibles para cualquiera, también sin cuenta.
-        Después podrás verificar en Ajustes de cuenta que la cuenta de Riot es tuya; si no lo haces y otra persona
-        demuestra que ese Riot ID es suyo, se le asignará a ella.
+      <h1 class="c-auth-card__title">Completa tu perfil</h1>
+      <p class="c-auth-card__subtitle" id="riot-id-hint">
+        Un último paso: dinos cómo te llamas en Valorant y qué rango tienes. Tu nombre, región, rango, rol y karma serán
+        visibles para cualquiera, también sin cuenta. El tag solo lo verán los jugadores con los que compartas grupo o equipo.
       </p>
     </header>
 
     @if (errorMessage) {
       <div class="c-auth-card__error" role="alert">{{ errorMessage }}</div>
-    }
-
-    @if (claim) {
-      <section class="c-auth-card__claim" aria-labelledby="onboarding-claim-title">
-        <h2 class="c-auth-card__claim-title" id="onboarding-claim-title">Recupera {{ claim.riotId }}</h2>
-        <app-riot-verify [riotId]="claim.riotId" [region]="claim.region" (verified)="onClaimVerified()" />
-      </section>
     }
 
     <form class="c-auth-card__form" (ngSubmit)="onSubmit()">
@@ -30,6 +22,8 @@
             [(ngModel)]="gameName"
             name="gameName"
             placeholder="Nombre"
+            aria-describedby="riot-id-hint"
+            maxlength="16"
             autocomplete="off"
             required
           />
@@ -42,6 +36,8 @@
             [(ngModel)]="tagLine"
             name="tagLine"
             placeholder="EUW"
+            aria-describedby="riot-id-hint"
+            maxlength="5"
             autocomplete="off"
             required
           />
@@ -58,15 +54,28 @@
           </select>
         </label>
         <label class="c-auth-card__field">
-          <span class="c-auth-card__label">Rol principal</span>
-          <select class="c-auth-card__select" [(ngModel)]="role" name="role" required>
+          <span class="c-auth-card__label">Rango actual</span>
+          <select class="c-auth-card__select" [(ngModel)]="rank" name="rank" required aria-describedby="rank-hint">
             <option value="" disabled>Seleccionar</option>
-            @for (r of roles; track r) {
-              <option [value]="r">{{ r | label: 'role' }}</option>
+            @for (r of ranks; track r) {
+              <option [value]="r">{{ r | label: 'rank' }}</option>
             }
           </select>
         </label>
       </div>
+      <p class="c-auth-card__hint" id="rank-hint">
+        Pon tu rango de verdad: los demás lo usan para elegir grupo. Si no tienes, elige el último que tuviste o Hierro.
+      </p>
+      <label class="c-auth-card__field">
+        <span class="c-auth-card__label">Rol principal</span>
+        <select class="c-auth-card__select" [(ngModel)]="role" name="role" required>
+          <option value="" disabled>Seleccionar</option>
+          @for (r of roles; track r) {
+            <option [value]="r">{{ r | label: 'role' }}</option>
+          }
+        </select>
+      </label>
+
 
       <label class="c-auth-card__field">
         <span class="c-auth-card__label">Horario de juego</span>
@@ -90,9 +99,9 @@
       <button class="c-btn c-btn--primary c-auth-card__submit" type="submit" [disabled]="loading">
         @if (loading) {
           <span class="c-auth-card__spinner"></span>
-          Verificando con Riot...
+          Guardando...
         } @else {
-          Vincular cuenta
+          Guardar y entrar
         }
       </button>
     </form>

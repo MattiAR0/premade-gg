@@ -3,7 +3,6 @@ import { UpperCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { KarmaBadgeComponent } from '../karma-badge/karma-badge.component';
 import { RankBadgeComponent } from '../rank-badge/rank-badge.component';
-import { CopyRiotIdComponent } from '../copy-riot-id/copy-riot-id.component';
 import { User, rolesOf } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
@@ -12,7 +11,7 @@ import { LabelPipe } from '../pipes/label.pipe';
 @Component({
   selector: 'app-player-card',
   standalone: true,
-  imports: [KarmaBadgeComponent, RankBadgeComponent, CopyRiotIdComponent, UpperCasePipe, RouterLink, LabelPipe],
+  imports: [KarmaBadgeComponent, RankBadgeComponent, UpperCasePipe, RouterLink, LabelPipe],
   templateUrl: './player-card.component.html',
   styleUrl: './player-card.component.scss',
 })
@@ -29,15 +28,9 @@ export class PlayerCardComponent {
     private readonly messageService: MessageService,
   ) {}
 
-  /** Obtiene la URL de la imagen de perfil según el tipo elegido */
+  /** Obtiene la URL de la imagen de perfil (subida o avatar de agente) */
   get avatarUrl(): string | null {
-    if (this.player.profileImageType === 'riot_card' && this.player.cardImage) {
-      return this.player.cardImage;
-    }
-    if (this.player.profileImage) {
-      return this.player.profileImage;
-    }
-    return this.player.cardImage || null;
+    return this.player.profileImage;
   }
 
   /** Abre un chat directo con este jugador */
